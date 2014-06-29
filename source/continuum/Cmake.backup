@@ -1,0 +1,155 @@
+;+
+; NAME:
+;      CMAKE
+;
+;   cmake   Reads SDFITS DCR continuum data file and uses changes in parameters 
+;   -----   to parse data into discrete continuum data records. Then converts
+;           these data into {tmbidl_data_v5.1} records stored to a file.
+;
+;     Syntax: cmake,fully_qualified_file_name
+;     =======================================
+;
+; V5.1 Nov  2007  
+;
+;-
+pro cmake,infile 
+;
+on_error,2
+compile_opt idl2
+;
+infile= '/idl/idl/data/tests/T_7C43_01.cal.dcr.fits'  ; SDFITS file
+outfile='/idl/idl/data/tests/Ctest.gbt'               ; {continuum_data}
+logfile='/idl/idl/data/continuum/logs/condar.log'     ; log of the input file
+openr,loglun,logfile,/get_lun
+openr,influn,infile,/get_lun
+openw,outlun,outfile,/get_lun
+logfmt='(i8,1x,i4,1x,a10,1x,a3,1x,a24,f7.1,f6.1,i4,2x,a5,i6)'
+fmt='(a10,1x,a5,1x,i6)'
+goto, bypass
+;
+if n_params() eq 0 then begin
+              print,'Input file name= no quotes necessary'
+              filein=''
+              read,filein,prompt='Set SDFITS  Data File Name: '
+              infile=strtrim(filein,2)   ; trim blanks fore and aft
+              if infile eq "" or infile eq " " then begin
+                        print,'Invalid Input file name'
+                        return
+                        endif
+              find_file,infile
+endif
+;
+bypass:
+:
+sdf=mrdfits(influn,1,hdr,status=status)      ; makes SDFITS data structure array
+;
+free_lun,influn    ; get rid of SDFITS continuum infile
+;
+numrec=long(n_elements(sdf))  ;  # records in SDFITS file
+print
+print,'Scanning SDFITS continuum data file ==> ' + infile
+print,infile + ' Contains ' + fstring (numrec,'(i10)') + ' records '
+print
+;
+a=' '
+hdr1=' ' & hdr2=' ' & hdr3=' '  & hdr4=' '  ;  file starts with 4 header lines
+readf,loglun,hdr1 & readf,loglun,hdr2 & readf,loglun,hdr3 & readf,loglun,hdr4 &
+print,hdr1 ; & print,hdr2 & print,hdr3 & print,hdr4 & print
+;
+kount=0
+while not eof(loglun) do begin
+      readf,loglun,a
+      kount=kount+1
+endwhile
+print,'Number of discrete Continuum data records is '+string(kount,'(i5)')
+print
+close,loglun
+;
+rows=kount-4       ; first 4 records are headers
+;                    rows are the number of data records in this file
+openr,loglun,logfile
+for i=0,5 do begin & readf,loglun,hdr2 & endfor
+;
+idx=-1
+while not eof(loglun) do begin
+     readf,loglun,a
+     xa=strsplit(a,' ',count=cols,/extract)
+     type=  xa[13]
+     c_pts= long(xa[14])
+;
+;    print,a
+     print,source,type,c_pts,format=fmt
+;
+     case type of
+          'TCJ:N': proc_name = 'TCJ'
+          'TCJ2:': proc_name = 'TCJ2'
+          'Peak:': proc_name = 'Peak'
+          'Focus': proc_name = 'Focus'
+             else: begin
+                   print,'Invalid Procedure Name'
+                   return
+                   end
+     endcase
+;
+     !c_pts=c_pts       ; set number of data points in proc
+     !b[0]=!rec         ; initialize the record
+     !b[0].c_pts=c_pts
+     kount=0
+;
+     for j=0,c_pts-1 do begin   ; do the continuum data record
+           idx=idx+1           
+           kount=kount+1
+           data=sdf[idx].data    
+           if kount eq c_pts/2 then begin
+              scan=sdf[idx].scan
+              src=sdf[idx].object
+              polid=(sdf[idx].crval4 eq -1) ? 'RR' : 'LL'
+              ra= sdf[idx].crval2   
+              dec=sdf[idx].crval3  
+              az=sdf[idx].azimuth
+              el=sdf[idx].elevatio 
+              type=strmid(sdf[idx].obsmode,0,5)
+              seq=sdf[idx].procseqn                      
+;
+              case proc_name of
+                   'TCJ': begin
+                          case seq of 
+                               1: begin & type='RA:'+type  & endcase 
+                               2: begin & type='DEC:'+type & endcase
+                          endcase 
+                          end
+                  'TCJ2': begin
+                          case seq of 
+                               1: begin & type='RA:'+type  & endcase 
+                               2: begin & type='RA:'+type  & endcase 
+                               3: begin & type='DEC:'+type & endcase
+                               4: begin & type='DEC:'+type & endcase
+                          endcase 
+                          end
+                  'Peak': begin
+                          case seq of 
+                               1: begin & type='AZ:'+type  & endcase 
+                               2: begin & type='AZ:'+type  & endcase 
+                               3: begin & type='EL:'+type & endcase
+                               4: begin & type='EL:'+type & endcase
+                          endcase 
+                          end
+              endcase
+              sdf[idx].obsmode=type;
+     endfor
+;
+     in= sdf[idx]         ; pack {tmbidl_data_v5.1} header 
+     out=!b[0]            ; IDL structures passed by reference
+     sd2Cgbt,in,out       ; not value hence this construction    
+     !b[0]=out
+;
+;       print,scan,src,polid,adstring(ra,dec),az,el,seq,type,kount, $
+;             format='(i4,1x,a10,1x,a3,1x,a24,f7.1,f6.1,i4,2x,a5,i6)'
+end
+;
+next:
+;
+close,loglun
+return
+end
+
