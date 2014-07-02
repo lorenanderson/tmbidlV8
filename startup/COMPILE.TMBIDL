@@ -547,6 +547,9 @@ defsysv, '!debug', 1             ;  start in debug mode
 .compile ../source/pro/addNoise.pro       ; add specified rms noise to data
 .compile ../source/pro/modelGauss.pro     ; model single Gassian set by input params
 ;
+; TMBIDL INSTALLATION TESTS
+.compile ../test/installation_tests.pro
+;
 !PROMPT='TMBIDL-->'
 ; !EDIT_INPUT = 500    <==  Obsolete in V6.4  
 !x.range=0
