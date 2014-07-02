@@ -249,10 +249,10 @@ $ git branch
 Now I am on the new_feature branch. Let's create a new file and commit
 it to our branch.
 
-$ touch test.txt
-$ git commit -m 'added test.txt to new_feature branch'
+$ echo "This is a test file" > testfile.txt
+$ git commit -m 'added testfile.txt to new_feature branch'
 $ ls
-  ... test.txt
+  ... testfile.txt
 
 Let's say that new file broke everything and TMBIDL doesn't work
 anymore. Well crap, someone just walked in to the office and wants
@@ -260,18 +260,18 @@ to see a plot. All you have to do is switch back to the master branch
 
 $ git checkout master
 $ ls
-  ... (no more test.txt)
+  ... (no more testfile.txt)
 
-Now you see that test.txt is gone. That file only exists in your
+Now you see that testfile.txt is gone. That file only exists in your
 new_feature branch and TMBIDL is working again in the master branch.
 
 ======================================================================
 	Using GIT - Part III. Merging
 ======================================================================
 
-Alright, you've gone back and fixed your new file, test.txt, in your
-new_feature branch and everything is working. You're ready to add your
-new feature to the master branch of TMBIDL. 
+Alright, you've gone back and fixed your new file, testfile.txt, in
+your new_feature branch and everything is working. You're ready to add
+your new feature to the master branch of TMBIDL.
 
 First, switch to the master branch
 
@@ -280,3 +280,222 @@ $ git checkout master
 Now, simply merge your new branch in to the master branch
 
 $ git merge new_feature
+Updating 4022e46..536b1fa
+Fast-forward
+ testfile.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 testfile.txt
+
+Now, our master branch pulled in the changes from the new_feature
+branch. We can push it to the master branch on GitHub
+
+$ git push origin master
+Counting objects: 5, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 297 bytes | 0 bytes/s, done.
+Total 3 (delta 1), reused 0 (delta 0)
+To git@github.com:tvwenger/tmbidl.git
+   4022e46..536b1fa  master -> master
+
+and delete our new_feature branch
+
+$ git branch -d new_feature
+Deleted branch new_feature (was 536b1fa).
+
+Graphically, what we've done is
+
+|
+|\
+| \
+|  |
+|  0 new_feature branch, testfile.txt added
+|  |
+| /
+|/
+|
+|
+master branch
+
+======================================================================
+	Using GIT - Part IV. Merge conflicts
+======================================================================
+
+Imagine the following scenario. You make a branch called "oops" off
+the master branch. You switch to the oops branch, and edit
+testfile.txt to say "Trey was here" and commit it to the oops branch.
+Then, you switch back to the master branch and edit the testfile.txt
+to say "Bania was here" and commit it to the master branch. Not
+realizing what you've done, you try to merge the oops branch in to the
+master branch. This is what you will see
+
+$ git merge oops
+Auto-merging testfile.txt
+CONFLICT (content): Merge conflict in testfile.txt
+Automatic merge failed; fix conflicts and then commit the result.
+
+Graphically, let "0" represent commits, and "X" represent failed 
+merges. What happened is
+	     	     |
+                     |\
+       		     | \
+changed testfile.txt 0  | oops branch
+		     |	0 changed testfile.txt
+		     |	|
+		     | /
+		     |/
+		     X
+		     |
+       master branch |
+
+GIT knows that there is a conflict between these two files. If
+we look at the testfile.txt, we see
+
+$ cat testfile.txt
+<<<<<<< HEAD
+Bania was here.
+=======
+Trey was here.
+>>>>>>> oops
+
+On the conflicting lines, GIT puts in information about the changes on
+the different branches. So it says that on the HEAD (current: master)
+branch, we have "Bania was here". Then a ======= separator follwed by
+the "Trey was here." change on the oops branch. It is now the user's
+responsibility to fix this conflict. He or she needs to edit the
+conflicting file, testfile.txt in this case, and make the choose what
+resolutions are necessary. For example, let's say I want to use the
+oops version, I would change testfile.txt to be "Trey was here." I
+could, for example, change it to be "Trey and Bania were here." All I
+need to do is determine what resolutions need to be made. Now I can
+add it and commit it with the resolutions to the master branch.
+
+$ echo "Trey and Bania were here." > testfile.txt
+
+$ cat testfile.txt
+Trey and Bania were here.
+
+$ git add testfile.txt
+
+$ git commit -m 'fixed testfile.txt conflict'
+[master 15a4761] fixed testfile.txt conflict
+
+$ git push origin master
+Counting objects: 12, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (6/6), done.
+Writing objects: 100% (9/9), 748 bytes | 0 bytes/s, done.
+Total 9 (delta 4), reused 0 (delta 0)
+To git@github.com:tvwenger/tmbidl.git
+   536b1fa..15a4761  master -> master
+
+======================================================================
+	Using GIT - Part V. Log and reverting
+======================================================================
+
+Let's say we really didn't like our changes in the oops branch. 
+We can look at all of the commits in the branch via 
+
+$ git checkout oops
+Switched to branch 'oops'
+$ git log
+commit cb2de222b98541f2c78f2eb22945e5fc4641c99f
+Author: Trey Wenger <tvwenger@gmail.com>
+Date:   Wed Jul 2 15:21:23 2014 -0400
+
+    changed testfile.txt in oops branch
+
+commit 536b1fa4a5566f86109b3003151e9991ef995570
+Author: Trey Wenger <tvwenger@gmail.com>
+Date:   Wed Jul 2 15:14:48 2014 -0400
+
+    added testfile.txt
+
+Let's roll back the oops branch to before our edit to testfile.txt.
+To do this
+
+$ git reset --hard 536b1fa4a5566f86109b3003151e9991ef995570
+HEAD is now at 536b1fa added testfile.txt
+
+This resets the branch to the commit indicated by the long string.
+In this case, we are reverting back to when we "added testfile.txt".
+The "--hard" flag indicates that we also want to change our files
+back to the state they were in at this commit.
+
+Now, our branch reverted.
+
+======================================================================
+	TMBIDL and GIT
+======================================================================
+
+You should never edit the master branch directly. Keep this up-to-date
+with the current version on GitHub at all times. Get in the habit of
+doing a
+
+$ git pull origin master
+
+often. 
+
+When editing files in your sandbox, do so in a new branch.
+
+$ git branch tvw_sandbox
+$ git checkout tvw_sandbox
+... do your edits
+
+When you get to a point when you're ready to put your sandbox on
+the GitHub repository, merge it with the master branch, then push.
+
+$ git checkout master
+$ git pull origin master # make sure we're up to date
+$ git merge tvw_sandbox
+
+You should never get a conflict message when editing things in your
+sandbox as you are the only person who will edit things there.
+
+TMB is in charge of collecting and developing new versions of TMBIDL.
+TMB should do this development in a new branch. For example
+
+$ git branch v8.1_dev
+$ git checkout v8.1_dev
+... change and make edits in source/ and elsewhere
+
+When TMB wants to go back to the current version, he can simply do
+
+$ git checkout master
+
+Important bug fixes, but not feature additions, should be made
+directly to the master branch. TMB can incorporate these changes in
+to his v8.1_dev branch by
+
+$ git checkout v8.1_dev
+$ git merge master
+
+When version 8.1 is ready, TMB can *freeze* the stable v8.0 TMBIDL
+in to the GitHub repository by
+
+$ git checkout master
+$ git pull origin master # make sure the master branch is up to date
+$ git push origin master:v8.0_stable
+
+This last command will push the current master branch to GitHub with
+a new name v8.0_stable. Then
+
+$ git merge v8.1_dev
+$ git push origin master
+
+Will merge the v8.1 changes in to the master branch and push it to 
+the GitHub repository. Now, other people can do
+
+$ git checkout master
+$ git pull origin master
+
+to update to v8.1. If, for some reason, someone wants to still use
+v8.0, he can simply do
+
+$ git branch -a
+* master
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/v8.0_stable
+  remotes/origin/empty_v8
+  remotes/origin/master
+$ git checkout origin 
