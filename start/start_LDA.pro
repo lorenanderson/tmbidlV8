@@ -81,7 +81,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS          ; initialize system variables
 ;
-@../../data/INIT_DATA_FILES  ; define data files
+@../data/INIT_DATA_FILES  ; define data files
 ;
 !recs_per_scan=16
 gbt_win         ; initialize the plot window and iconify, perhaps

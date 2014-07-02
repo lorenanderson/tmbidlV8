@@ -1,9 +1,10 @@
 ;
 ;  STARTUP_TMBIDL 
 ;
-;  THIS IS THE TMBIDL STARTUP FILE FOR:  V7.1
+;  THIS IS THE TMBIDL STARTUP FILE FOR:  V8.0
 ;
 ;  05aug2013  tmb 
+;  01jul2014  tvw
 ;
 ;  Add new directories to path in setenv IDL_PATH in  TMBIDL.INIT file !!!
 ;
@@ -34,13 +35,13 @@ START
 ;
 ;----------------------------------------------------------------------------
 ;
-@INIT_DATA_FILES
+@../data/INIT_DATA_FILES
 ;
 ; Batch script defining short names for FITS and TMBIDL data files
 ; Generic Ldata and Cdata files valid for any observing run.
 ; These files created from telescope FITS files via
 ; Lmake.pro and Cmake.pro
 ;
-lfile='../../data/line/Ldata.tmbidl'         ; this is TMBIDL format for ONLINE  file
-cfile='../../data/continuum/Cdata.tmbidl'    ; this is TMBIDL format for OFFLINE file
+lfile='../data/line/Ldata.tmbidl'         ; this is TMBIDL format for ONLINE  file
+cfile='../data/continuum/Cdata.tmbidl'    ; this is TMBIDL format for OFFLINE file
 ;

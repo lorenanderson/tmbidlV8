@@ -83,7 +83,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS          ; initialize system variables
 ;
-@../../data/INIT_DATA_FILES  ; define data files
+@../data/INIT_DATA_FILES  ; define data files
 ;
 !recs_per_scan=16
 gbt_win         ; initialize the plot window and iconify, perhaps
@@ -128,13 +128,13 @@ nskey="/home/staff/tvw2pu/tmbidl/data/nsaves/hii.lns.key.all"
 ;cnkey0="/home/staff/tvw2pu/tmbidl/data/nsaves/hii.cns.key.0"
 ;
 ;type='ONLINE'
-;file='../../data/continuum/Cdata.tmbidl'
+;file='../data/continuum/Cdata.tmbidl'
 ;file='/data/gbt/hii/tmbidl/cont/c.hii'
 ;file=hii_line
 ;attach,type,file
 ;
 type='ONLINE'
-;file='../../data/continuum/Cdata.tmbidl'
+;file='../data/continuum/Cdata.tmbidl'
 file='/home/staff/tvw2pu/tmbidl/data/l.hii'
 ;file=cdata
 attach,type,file

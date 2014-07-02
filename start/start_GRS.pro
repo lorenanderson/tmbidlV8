@@ -108,13 +108,13 @@ line           ; for spectral line  mode
 tp             ; TP mode
 clrstk         ; must clear the STACK because IDL starts arrays at 0
 ;
-fname='../../data/grs/data/LVmap.dat'
+fname='../data/grs/data/LVmap.dat'
 online='ONLINE'
 attach,online,fname
 online
 ;
-nsdat='../../data/nsaves/GRS/hrdsGRS.dat'
-nskey='../../data/nsaves/GRS/hrdsGRS.key'
+nsdat='../data/nsaves/GRS/hrdsGRS.dat'
+nskey='../data/nsaves/GRS/hrdsGRS.key'
 nsave='NSAVE'
 attach,nsave,nsdat,nskey
 ;

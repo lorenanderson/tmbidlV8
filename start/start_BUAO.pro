@@ -118,7 +118,7 @@ nskey=''
 ;attach,nsave,nsdat,nskey
 ;
 
-buaoSurvey='../../data/buao/buao_survey.tmbidl'
+buaoSurvey='../data/buao/buao_survey.tmbidl'
 attach,online,buaoSurvey
 online
 ;

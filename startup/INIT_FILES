@@ -1,5 +1,5 @@
 ;============================================
-;  THIS IS THE 7.1 TMBIDL VERSION AUGUST 2013
+;  THIS IS THE 8.0 TMBIDL VERSION JULY 2014
 ;============================================
 ;
 ;  define file handling variables  
@@ -16,11 +16,11 @@ defsysv, '!koff', 0L         ; number of data records in OFFLINE data file
 ;       I/O variables
 ;
 defsysv, '!datafile',      '' ; <== GBT SDFITS data file name
-defsysv, '!line_data',     '../../data/line/Ldata.tmbidl'      ; decoded {tmb_idl} data
-defsysv, '!online_data',   '../../data/line/Ldata.tmbidl'      ; <== ONLINE data file name
-defsysv, '!offline_data',  '../../data/continuum/Cdata.tmbidl' ; <== OFFLINE data file name
-defsysv, '!nsavefile',     '../../data/nsaves/nstest.LNS'       ;     NSAVE file name 
-defsysv, '!nslogfile',     '../../data/nsaves/nstest.LNS.key'   ;     nsave KEY file 
+defsysv, '!line_data',     '../data/line/Ldata.tmbidl'      ; decoded {tmb_idl} data
+defsysv, '!online_data',   '../data/line/Ldata.tmbidl'      ; <== ONLINE data file name
+defsysv, '!offline_data',  '../data/continuum/Cdata.tmbidl' ; <== OFFLINE data file name
+defsysv, '!nsavefile',     '../data/nsaves/nstest.LNS'       ;     NSAVE file name 
+defsysv, '!nslogfile',     '../data/nsaves/nstest.LNS.key'   ;     nsave KEY file 
 defsysv, '!plot_file',     '../../figures/tmbidl.ps'           ;  PLOT file
 defsysv, '!plotfile_default','../../figures/tmbidl.ps'         ;  Default PLOT file name
 defsysv, '!jpeg_file',     '../../jpeg/tmbidl.jpg'             ;  default JPEG file
@@ -47,7 +47,7 @@ defsysv, '!nsave_log', intarr(!nsave_max) ; keep track if this slot has been wri
 ;  ===========================================================
 defsysv, '!c_flag',   0      ; default OFF  CONTINUUM flag for screen output
 defsysv, '!c_print',  0      ; default OFF  CONTINUUM flag for file   output
-defsysv, '!continuum_fits', '../../data/analysis/Cdata.gfits' ; CONTINUUM gaussian fits
+defsysv, '!continuum_fits', '../data/analysis/Cdata.gfits' ; CONTINUUM gaussian fits
                              ; this is for fitted gaussian parameters *not* FITS !
 defsysv, '!cfitunit', 0                               ; fit file unit
 ;
@@ -59,15 +59,15 @@ defsysv, '!cfitunit', 0                               ; fit file unit
 ;
 defsysv, '!source_catalog', '../catalogs/source_catalog'
 defsysv, '!c_SDFITS',       ' '                         ; <== Continuum SDFITS data 
-defsysv, '!condar_log',     '../../data/continuum/condar.log'
-defsysv, '!cmake_log',      '../../data/continuum/cmake.log'
-defsysv, '!continuum_data', '../../data/continuum/Cdata.tmbidl'
+defsysv, '!condar_log',     '../data/continuum/condar.log'
+defsysv, '!cmake_log',      '../data/continuum/cmake.log'
+defsysv, '!continuum_data', '../data/continuum/Cdata.tmbidl'
 ;
 ;  define system variable globals for LINE data reduction
 ;
 defsysv, '!l_flag',   0      ; default OFF  LINE flag for screen output
 defsysv, '!l_print',  0      ; default OFF  LINE flag for file output
-defsysv, '!line_fits', '../../data/analysis/Ldata.gfits'   ; <== LINE fits file name
+defsysv, '!line_fits', '../data/analysis/Ldata.gfits'   ; <== LINE fits file name
 defsysv, '!lfitunit', 0                               ; fit file unit
 ;
 ;   Get LUNs for files 

@@ -83,7 +83,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS
 ;
-@../../data/INIT_DATA_FILES  ; define data files
+@../data/INIT_DATA_FILES  ; define data files
 ;
 !recs_per_scan=16
 gbt_win         ; initialize the plot window and iconify, perhaps
@@ -109,10 +109,10 @@ case ftype of
 endcase
 ;
 type='ONLINE'
-file='../../data/line/Ldata.tmbidl'
+file='../data/line/Ldata.tmbidl'
 attach,type,file
 type='OFFLINE'
-file='../../data/continuum/Cdata.tmbidl'
+file='../data/continuum/Cdata.tmbidl'
 attach,type,file
 ;
 nson           ; write protect the nsave file
@@ -121,8 +121,8 @@ tp             ; TP mode
 !config=1      ; 7ALPHA ACS tuning
 ;
 nsave='NSAVE'
-nsavedat='../../data/nsaves/nstest.LNS'
-nsavelog='../../data/nsaves/nstest.LNS.key'
+nsavedat='../data/nsaves/nstest.LNS'
+nsavelog='../data/nsaves/nstest.LNS.key'
 attach,nsave,nsavedat,nsavelog
 ;
 files          ; show which files are being used 

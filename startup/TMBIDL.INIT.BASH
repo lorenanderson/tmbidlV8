@@ -1,88 +1,86 @@
 #
-#  TMBIDL V7.1 INITIALIZATION FILE  Boston University 5 August 2013 
-#
-#  On NINKASI IDL lives in the directory: /usr/local/itt/idl81
-#  We are thus runnind IDL v8.1
-#
-#  IDL has changed its directory structure so we need to expand the path
-#
-#  Put everything you can think of in this path.  In particular, you 
-#  need to provide paths to packages that might not be loaded
-#
-#
-#  MODIFIED VERSION FOR BASH at UVA
-#  TVW 6 June 2013
-#  TMB 5 August 2013  obviously could not test it at BU ... 
-#
+#  TMBIDL V8.0 INITIALIZATION FILE
+# new installations should change lines 11 and 14
 
-export LOCAL_IDL=~/tmbidl/
+# this is the default IDL path. 
+# ***THIS IS DEPENDENT ON YOUR IDL INSTALLTION AND SHOULD BE CHANGED***
+# start normal idl, and get the path from there
+# idl
+# print,!path
+# then copy that path here 
+export DEFAULT_IDL_PATH=/idl/idl83/lib/imsl:/idl/idl83/lib/wavelet/data:/idl/idl83/lib/wavelet/source:/idl/idl83/lib/bridges:/idl/idl83/lib/datatypes:/idl/idl83/lib/hook:/idl/idl83/lib/dicomex:/idl/idl83/lib/itools/ui_widgets:/idl/idl83/lib/itools/framework:/idl/idl83/lib/itools/components:/idl/idl83/lib/itools:/idl/idl83/lib/obsolete:/idl/idl83/lib/utilities:/idl/idl83/lib/graphics:/idl/idl83/lib:/idl/idl83/examples/imsl:/idl/idl83/examples/data:/idl/idl83/examples/mjpeg2000:/idl/idl83/examples/misc:/idl/idl83/examples/HP_TIFF:/idl/idl83/examples/widgets/wexmast:/idl/idl83/examples/widgets:/idl/idl83/examples/doc/file_io:/idl/idl83/examples/doc/signal:/idl/idl83/examples/doc/dicom:/idl/idl83/examples/doc/bridges:/idl/idl83/examples/doc/language:/idl/idl83/examples/doc/objects:/idl/idl83/examples/doc/sdf:/idl/idl83/examples/doc/widgets:/idl/idl83/examples/doc/shaders:/idl/idl83/examples/doc/itools:/idl/idl83/examples/doc/utilities:/idl/idl83/examples/doc/image:/idl/idl83/examples/doc/plot:/idl/idl83/examples/demo/demosrc:/idl/idl83/examples/demo/demoslideshows/slideshowsrc:/idl/idl83/examples/demo/demodata:/idl/idl83/examples/demo:/idl/idl83/examples/ogc/wcs:/idl/idl83/examples/ogc/wms:/idl/idl83/examples:/idl/idl83/idlde/plugins/com.rsi.idldt_8.3.0/icons
 
-export VERSION=v7.1/
+# this is the location of your tmbidl installation and SHOULD BE CHANGED
+export LOCAL_TMBIDL=/idl/tmbidlv8/
 
-export LOCAL_TMBIDL=${LOCAL_IDL}${VERSION}
+# This is where we are going to set the new path
+export IDL_PATH=~
+
+export VERSION=v8.0
 
 export IDL_STARTUP=${LOCAL_TMBIDL}startup/STARTUP.TMBIDL
 
-export IDL_PATH=~:/common/ittvis/idl70/lib/bridges:/common/ittvis/idl70/lib/dicomex:/common/ittvis/idl70/lib/hook:/common/ittvis/idl70/lib/imsl:/common/ittvis/idl70/lib/itools/components:/common/ittvis/idl70/lib/itools/framework:/common/ittvis/idl70/lib/itools/ui_widgets:/common/ittvis/idl70/lib/itools:/common/ittvis/idl70/lib/obsolete:/common/ittvis/idl70/lib/utilities:/common/ittvis/idl70/lib/wavelet/data:/common/ittvis/idl70/lib/wavelet/source:/common/ittvis/idl70/lib:/common/ittvis/idl70/examples/HP_TIFF:/common/ittvis/idl70/examples/data:/common/ittvis/idl70/examples/demo/demodata:/common/ittvis/idl70/examples/demo/demoslideshows/slideshowsrc:/common/ittvis/idl70/examples/demo/demosrc:/common/ittvis/idl70/examples/demo:/common/ittvis/idl70/examples/doc/bridges:/common/ittvis/idl70/examples/doc/dicom:/common/ittvis/idl70/examples/doc/file_io:/common/ittvis/idl70/examples/doc/image:/common/ittvis/idl70/examples/doc/itools:/common/ittvis/idl70/examples/doc/language:/common/ittvis/idl70/examples/doc/objects:/common/ittvis/idl70/examples/doc/plot:/common/ittvis/idl70/examples/doc/sdf:/common/ittvis/idl70/examples/doc/shaders:/common/ittvis/idl70/examples/doc/signal:/common/ittvis/idl70/examples/doc/utilities:/common/ittvis/idl70/examples/doc/widgets:/common/ittvis/idl70/examples/imsl:/common/ittvis/idl70/examples/misc:/common/ittvis/idl70/examples/mjpeg2000:/common/ittvis/idl70/examples/ogc/wcs:/common/ittvis/idl70/examples/ogc/wms:/common/ittvis/idl70/examples/widgets/wexmast:/common/ittvis/idl70/examples/widgets:/common/ittvis/idl70/examples
+export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}data/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}data
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/pro/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}pro/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/pro/flags
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}pro/flags
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/colors
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}colors
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/lines
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}lines
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/astrolib
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}astrolib
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/astrolib/pro
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}astrolib/pro
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/astrolib/DOC
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}astrolib/DOC
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/astrolib/DOC/html
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}astrolib/DOC/html
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/textoidl
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}textoidl
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/coyote     
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}coyote
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/markwardt
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}markwardt
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/saves
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}saves
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/archive
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}archive
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/utilities
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}utilities
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/RRL
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}RRL
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/RRL/pro
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}RRL/pro
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/KANG
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}KANG
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/KANG/pro
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}KANG/pro
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/HI_Models
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}HI_Models
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/HI_Models/pro
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}HI_Models/pro
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}sandboxes/tmb/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}sandboxes/tmb/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}sandboxes/lda/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}sandboxes/lda/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}sandboxes/dsb/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}sandboxes/dsb/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}sandboxes/rtr/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}sandboxes/rtr/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}sandboxes/tvw/
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_IDL}sandboxes/tvw/
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/unipops
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}unipops
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/GRS
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}GRS
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/GRS/pro
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}GRS/pro
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/buao
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}buao
+export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}source/arecibo
 
-export IDL_PATH=${IDL_PATH}:${LOCAL_TMBIDL}arecibo
+# Now, stick on the default IDL path
+export IDL_PATH=${IDL_PATH}:${DEFAULT_IDL_PATH}

@@ -87,7 +87,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS          ; initialize system variables
 ;
-@../../data/INIT_DATA_FILES  ; define data files
+@../data/INIT_DATA_FILES  ; define data files
 ;
 ;@/idl/tmbidl/sandboxes/tmb/INITIALIZE_TMB   ; define special TMB stuff
 ;@/idl/tmbidl/sandboxes/tmb/GLOBALS_TMB
@@ -155,13 +155,13 @@ onfile=tl05
 offile=lsav12A
 ;
 offline='OFFLINE'
-;file='../../data/continuum/Cdata.tmbidl'
+;file='../data/continuum/Cdata.tmbidl'
 ;file='/data/gbt/hii/tmbidl/cont/c.hii'
 ;file=hii_line
 ;attach,type,file
 ;
 online='ONLINE'
-;file='../../data/continuum/Cdata.tmbidl'
+;file='../data/continuum/Cdata.tmbidl'
 ;file='/data/gbt/hii/tmbidl/line/l.hii'
 ;file=cdata
 ;attach,type,file

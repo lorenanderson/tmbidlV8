@@ -88,7 +88,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS      ; initialize system variables
 ;
-@../../data/INIT_DATA_FILES  ; define data files
+@../data/INIT_DATA_FILES  ; define data files
 ;
 !recs_per_scan=16
 ;!recs_per_scan=8
@@ -106,16 +106,16 @@ cont      ; pick CONTinuum mode
 !c_SDFITS=' '
 ;
 onfile='ONLINE'
-file='../../data/line/Ldata.tmbidl'  ; GBT default
+file='../data/line/Ldata.tmbidl'  ; GBT default
 ;attach,onfile,file
 ;online
 offile='OFFLINE'
-filename='../../data/continuum/Cdata.tmbidl'
+filename='../data/continuum/Cdata.tmbidl'
 attach,offile,filename
 offline
 nsave='NSAVE'
-data='../../data/nsaves/nstest.CNS'
-key='../../data/nsaves/nstest.CNS.key'
+data='../data/nsaves/nstest.CNS'
+key='../data/nsaves/nstest.CNS.key'
 attach,nsave,data,key
 epoch='NOW'
 start_epoch,epoch
