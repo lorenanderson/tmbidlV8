@@ -1,0 +1,83 @@
+======================================================================
+	TMBIDL v8.0 - GIT Instructions
+======================================================================
+
+You can obtain a new installation of TMBIDL for our GitHub repository.
+This document will explain the fundamentals of using TMBIDL with GIT
+as well as how to set up a new GIT TMBIDL installation on a new
+machine or in a new location.
+
+Github TMBIDL Repository Location
+Via the web:        https://github.com/tvwenger/tmbidl
+Via SSH access:     git@github.com:tvwenger/tmbidl.git
+
+======================================================================
+	Setting up GIT for the first time on a new machine
+======================================================================
+
+0. Install GIT. GIT can be found in most default Linux distro
+repositories. For example, on Ubuntu
+
+$ sudo apt-get install git
+
+1. Set up some global information about yourself. This information
+will be attached to all changes you make to the TMBIDL GIT repository.
+
+$ git config --global user.name "Your Name"
+$ git config --global user.email "YourEmail@Domain.com"
+
+2. Set up a GitHub SSH key
+
+2a. If you don't already have one, set up an account on GitHub:
+https://github.com
+
+2b. On your machine, generate a new SSH Key
+$ ssh-keygen -t rsa 
+Press enter to accept the defaults for all questions.
+
+2c. Copy the contents of your new public SSH key.
+$ cat ~/.ssh/id_rsa.pub
+
+2d. On the GitHub website, click on the account settings button
+(top right, near your username)
+
+2e. Push the SSH Keys button (on left menu)
+
+2f. Push the "Add SSH Key" button
+
+2g. Name the SSH Key whatever you'd like. I usually name it whatever
+machine I am using. Paste the contents of ~/.ssh/id_rsa.pub in to
+the key box on the GitHub website. Push the "Add Key" button.
+
+2h. If you plan on contributing to the TMBIDL project, contact a
+member of the TMBIDL team to request to be added as a "contributer" on
+the GitHub repository. Otherwise, you will not be able to push your
+changes to the GitHub repository.
+
+======================================================================
+	Getting the latest version of TMBIDL
+======================================================================
+
+0. After you have installed and set up GIT on your machine, you can
+clone the TMBIDL repository on to your machine. Make an empty
+directory where you want to install TMBIDL. For example,
+
+$ mkdir /idl/tmbidl
+
+1. Clone the GitHub repository 
+
+$ git clone git@github.com:tvwenger/tmbidl.git /idl/tmbidl
+
+The TMBIDL repository will be downloaded in to that directory.
+
+======================================================================
+	Setting up TMBIDL for first use
+======================================================================
+
+Check out 00INSTALL for installation instructions.
+
+======================================================================
+	Using GIT - Part I. Status, log, and branches
+======================================================================
+
+0. Inside of the TMBIDL installation

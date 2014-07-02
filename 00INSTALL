@@ -110,6 +110,7 @@ Select Data Type to Analyze with TMBIDL:
 (12) DSB      : DSB startup file
 (13) LDA      : LDA startup file
 (14) TVW      : TVW startup file
+(99) TEST     : Run TMBIDL installation tests
 
 ===============================================================
 Syntax: start,telescope_no, "fully_qualified_data_file_name"   
@@ -119,3 +120,18 @@ Syntax: start,telescope_no, "fully_qualified_data_file_name"
 FOR GENERIC PACKAGE WITH #_DATA_POINTS SEE START_GENERIC,/HELP
 ===============================================================
 TMBIDL-->
+
+If any error messages appear during this process, something went
+wrong. Now, start the installation tests via
+
+TMBIDL--> start,99
+
+In the end, you should see 
+
+Done!
+Please exit and restart TMBIDL.
+
+If you don't see these strings, something went wrong with the tests.
+If you get any error messages during the initial compilation or during
+these installation tests, track down the cause of the error message
+and fix the problem. 
