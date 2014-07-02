@@ -1,0 +1,19 @@
+=================================================
+TMBIDL v8
+test directory
+=================================================
+
+This directory contains test procedures to ensure that your
+installation of IDL and TMBIDL are good. They test all basic 
+functionality of TMBIDL.
+
+In theory, after a new installation of TMBIDL, you should be able
+to do
+
+./test_tmbidl.bash
+
+or
+
+./test_tmbidl.tcsh
+
+and the tests will be performed. 
