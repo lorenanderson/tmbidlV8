@@ -496,6 +496,15 @@ $ git branch -a
 * master
   remotes/origin/HEAD -> origin/master
   remotes/origin/v8.0_stable
-  remotes/origin/empty_v8
   remotes/origin/master
-$ git checkout origin 
+$ git pull origin v8.0_stable:v8.0_stable
+
+This last command will pull the v8.0_stable branch and save it
+in to a v8.0_stable branch on your machine. Now
+
+$ git checkout v8.0_stable
+
+and you are using the v8.0 stable version. When you want to go back
+to the current TMBIDL version, just do
+
+$ git checkout master
