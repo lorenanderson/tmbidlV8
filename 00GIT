@@ -77,7 +77,7 @@ The TMBIDL repository will be downloaded in to that directory.
 Check out 00INSTALL for installation instructions.
 
 ======================================================================
-	Using GIT - Part I. Status, log, and branches
+	Using GIT - Part I. Status, adding, committing, and pushing
 ======================================================================
 
 0. Anywhere inside of the TMBIDL installation, you can execute
@@ -110,3 +110,30 @@ Untracked files:
 	00GIT
 
 no changes added to commit (use "git add" and/or "git commit -a")
+
+Once again, we are on our local "master" branch of the repository. 
+On this branch, we haved edited the 00INSTALL file and git knows that
+it has been changed. There is also an "untracked" file, 00GIT. This
+is a new file that the repository doesn't know about yet. To add
+these files to the repository, I could do
+
+$ git add 00INSTALL
+$ git add 00GIT
+
+Now, I get
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+
+Changes to be committed:
+  (use "git reset HEAD <file>..." to unstage)
+
+	modified:   00GIT
+	modified:   00INSTALL
+
+GIT knows that I have added these files to be staged for commit. This
+means, we have told GIT that we intend to add these files to the
+repository. To actually add all these new files to our master branch, 
+we do
+
+$ git commit -m 'A message about your commit'
