@@ -15,5 +15,7 @@ tables
 #=====================================================================
 # The following lines should *always* be at the end of this file
 
-# always ignore emacs ~ files
+# always ignore emacs ~,# files
 *~
+\#*
+.\#*
