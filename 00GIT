@@ -26,6 +26,11 @@ will be attached to all changes you make to the TMBIDL GIT repository.
 $ git config --global user.name "Your Name"
 $ git config --global user.email "YourEmail@Domain.com"
 
+We also don't want GIT to consider changes in file permissions as 
+actual changes, so we will also do
+
+$ git config --global core.filemode false
+
 2. Set up a GitHub SSH key
 
 2a. If you don't already have one, set up an account on GitHub:
@@ -80,7 +85,7 @@ Check out 00INSTALL for installation instructions.
 	Using GIT - Part I. Status, adding, committing, and pushing
 ======================================================================
 
-0. Anywhere inside of the TMBIDL installation, you can execute
+Anywhere inside of the TMBIDL installation, you can execute
 
 $ git status
 On branch master
@@ -137,3 +142,141 @@ repository. To actually add all these new files to our master branch,
 we do
 
 $ git commit -m 'A message about your commit'
+
+Now, the status of GIT is
+
+$ git status
+On branch master
+Your branch is ahead of 'origin/master' by 1 commit.
+  (use "git push" to publish your local commits)
+
+So, GIT knows that our local master branch is ahead of the one on
+GitHub by 1 commit. We need to send our changes up to the GitHub
+repository so other people can get our changes. To do this
+
+$ git push origin master
+
+This simply means that we want to push our master branch up to the
+master branch of the "origin" (GitHub).
+
+Similarly, if we delete a file from the repository, you will get see
+
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git checkout -- <file>..." to discard changes in working directory)
+
+	deleted:    test.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+To tell GIT that we want to remove the file from the repository,
+we need to explicitly tell it so:
+
+$ git rm test.txt
+$ git commit -m 'removed test.txt'
+$ git push origin master
+
+======================================================================
+	Using GIT - Part II. Branches
+======================================================================
+
+GIT allows for the creation of branches. A branch is simply a copy
+of the repository that you can edit independently of other branches.
+By default, you get a "master" branch which is an exact copy of the
+"master" branch on GitHub. Let's say you want to develop a new piece
+of code. You are worried, however, that your new code might break 
+some functionality of TMBIDL. Luckily, branches are independent of
+eachother. That is, you can make a new branch off of the "master"
+branch and make some changes without affecting the "master" branch
+at all. Graphically, it looks something like this
+
+|
+|
+|\
+| \
+| |
+| new feature branch
+|
+master branch
+
+You can easily switch between the master branch and any branch that
+you create. No matter what changes you make in your new branch, you
+can always switch back to the master branch which will hide all 
+changes that you've made in your branch. When you're ready to go back
+to your branch, you can switch to it and all of your changes will be
+re-instated.
+
+To list all of the branches you have on your local installation, you
+can do
+
+$ git branch
+* master
+
+In this case, I only have the master branch that is a copy of the
+master branch on GitHub. The asterisk (*) indicates that this is
+the branch I am currently using.
+
+I can list all branches, including those only on the GitHub 
+repository, via
+
+$ git branch -a
+* master
+  remotes/origin/HEAD -> origin/master
+  remotes/origin/empty_v8
+  remotes/origin/master
+
+In the future, we will use these branches to hold older versions of
+TMBIDL. That way, you can easily switch to using an older version.
+
+To create a new branch,
+
+$ git branch new_feature
+$ git branch
+* master
+  new_feature
+
+Now, I switch to that new branch via 
+$ git checkout new_feature
+Switched to branch 'new_feature'
+$ git branch
+  master
+* new_feature
+
+Now I am on the new_feature branch. Let's create a new file and commit
+it to our branch.
+
+$ touch test.txt
+$ git commit -m 'added test.txt to new_feature branch'
+$ ls
+  ... test.txt
+
+Let's say that new file broke everything and TMBIDL doesn't work
+anymore. Well crap, someone just walked in to the office and wants
+to see a plot. All you have to do is switch back to the master branch
+
+$ git checkout master
+$ ls
+  ... (no more test.txt)
+
+Now you see that test.txt is gone. That file only exists in your
+new_feature branch and TMBIDL is working again in the master branch.
+
+======================================================================
+	Using GIT - Part III. Merging
+======================================================================
+
+Alright, you've gone back and fixed your new file, test.txt, in your
+new_feature branch and everything is working. You're ready to add your
+new feature to the master branch of TMBIDL. 
+
+First, switch to the master branch
+
+$ git checkout master
+
+Now, simply merge your new branch in to the master branch
+
+$ git merge new_feature
