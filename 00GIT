@@ -80,4 +80,33 @@ Check out 00INSTALL for installation instructions.
 	Using GIT - Part I. Status, log, and branches
 ======================================================================
 
-0. Inside of the TMBIDL installation
+0. Anywhere inside of the TMBIDL installation, you can execute
+
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+
+Let's discuss the various parts of this message. First, "On branch
+master" means that you are currently on the the "master" branch of
+your TMBIDL repository. "up-to-date with origin/master" means that
+your version of the master branch is the same as the master branch
+on the origin (GitHub). 
+
+Alright, you might get a message like
+
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git checkout -- <file>..." to discard changes in working directory)
+
+	modified:   00INSTALL
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+
+	00GIT
+
+no changes added to commit (use "git add" and/or "git commit -a")
