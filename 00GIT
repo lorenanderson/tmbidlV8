@@ -59,6 +59,18 @@ member of the TMBIDL team to request to be added as a "contributer" on
 the GitHub repository. Otherwise, you will not be able to push your
 changes to the GitHub repository.
 
+3. (optional) A useful tool for seeing how the repository looks is
+"gitg"
+
+$ sudo apt-get install gitg
+
+Then, executing
+
+$ gitg
+
+from within the TMBIDL installation will bring up a nice GUI for 
+inspecting changes to the TMBIDL repository.
+
 ======================================================================
 	Getting the latest version of TMBIDL
 ======================================================================
