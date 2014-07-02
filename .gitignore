@@ -3,6 +3,14 @@
 
 # ignore directories specifically meant to be filled with user info
 # or meant to be changed based on user's TMBIDL installation
+catalogs
+data
+figures
+journal
+saves
+start
+startup
+tables
 
 #=====================================================================
 # The following lines should *always* be at the end of this file
