@@ -14,8 +14,6 @@ tables
 
 #=====================================================================
 # The following lines should *always* be at the end of this file
-#
-# never ignore README files
-!00README
+
 # always ignore emacs ~ files
 *~
