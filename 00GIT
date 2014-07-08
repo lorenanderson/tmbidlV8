@@ -26,11 +26,6 @@ will be attached to all changes you make to the TMBIDL GIT repository.
 $ git config --global user.name "Your Name"
 $ git config --global user.email "YourEmail@Domain.com"
 
-We also don't want GIT to consider changes in file permissions as 
-actual changes, so we will also do
-
-$ git config --global core.filemode false
-
 2. Set up a GitHub SSH key
 
 2a. If you don't already have one, set up an account on GitHub:
@@ -86,6 +81,17 @@ $ mkdir /idl/tmbidl
 $ git clone git@github.com:tvwenger/tmbidl.git /idl/tmbidl
 
 The TMBIDL repository will be downloaded in to that directory.
+
+2. One last confiuration
+
+We also don't want GIT to consider changes in file permissions as 
+actual changes, so we will also do
+
+$ cd /idl/tmbidl
+$ git config --global core.filemode false
+
+This will update the GIT configuration so that it will not consider
+a change in file permissions as a real change.
 
 ======================================================================
 	Setting up TMBIDL for first use
