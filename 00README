@@ -42,7 +42,9 @@ These directories are not tracked by GIT
 The following directories *should not* be modified by a user without
 first switching to a new GIT branch 
 
-docs/  source/    test/
+docs/  v8.0/    test/
+
+They should not be merged with the master branch at ay time.
 
 ======================================================================
 
