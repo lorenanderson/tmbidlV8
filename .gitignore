@@ -20,3 +20,5 @@ tables
 \#*
 .\#*
 data/line/Ldata.tmbidl
+data/line/Ldata.tmbidl
+data/continuum/Cdata.tmbidl
