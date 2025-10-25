@@ -1,0 +1,74 @@
+====================================================================================
+                       UNIPOPS_ARCHIVE
+    
+    The NRAO 140 Foot 3-Helium Experiment Epoch and Grand Average Data Archive
+   
+TMBIDL V5.0 July 2007     DIRECTORY: ../unipops/
+====================================================================================
+
+Bob Rood created an ASCII copy of the UniPops NSAVEs containing the 140 FT data.
+The ../unipops directory contains documentation regarding the information in these
+NSAVEs and how they were translated into TMBIDL format.  Procedures to scan the
+ASCII files and IDL procedures to convert and archive these data into TMBIDL 
+are also here.  As are the orginal ASCII files and the final TMBIDL files.
+
+THESE CONVERSTION IDL PROCEDURES CAN BE USED AS TEMPLATES FOR CONVERTING ANY 
+DATA FORMAT INTO A FORMAT THAT CAN BE PROCESSED BY ALL THE TMBIDL PROCEDURES.
+
+------------------------------------------------------------------------------------
+  ANALYZING 140 FOOT ARCHIVAL DATA IN TMBIDL:  
+------------------------------------------------------------------------------------
+At TMBIDL startup execute either: 'start,1'
+                          or      'start,140FT'
+
+The NSAVE archive file will be attached as the ONLINE file. 
+
+------------------------------------------------------------------------------------
+  THE 140 FOOT UNIPOPS 3-HELIUM ARCHIVE DATA FILES:
+------------------------------------------------------------------------------------
+../unipops/log_140.arc        ==> Log of which UniPops NSAVE locations are written
+../unipops/nsave_140.arc      ==> The ASCII archive of the UniPops NSAVEs
+
+../unipops/rtr.msg0           ==> Terse rtr description of the archive data
+../unipops/arcchk.f           ==> FORTRAN program to read the ASCII files
+../unipops/arclog.chk         ==> Output of this program listing NSAVE info
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
+  THE TMBIDL 140 FOOT 3-HELIUM ARCHIVE DATA FILE:
+------------------------------------------------------------------------------------
+../unipops/archive_140.dat    ==> The converted UniPops NSAVEs
+../unipops/archive_140.log   <==  does NOT exist. have yet to get around to it.
+------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------------
+FILES USED TO DEVELOP THE CONVERSION:
+------------------------------------------------------------------------------------
+
+
+../unipops/archive.info.rtr   ==> rtr's description of the ASCII write
+../unipops/uni.header.procs   ==> The UniPops procedures used to make the ASCII write
+
+../unipops/nsave.doc.rtr      ==> tmb's final parsing of this info with rtr comments
+../unipops/nsave.doc          ==> previous version of above w/o rtr comments
+
+../unipops/nsave              ==> This is a single NSAVE ASCII record
+../unipops/nsave.idx          ==> Same thing except a running index of
+                                  variable locations, 1,2,3,... is given
+
+------------------------------------------------------------------------------------
+TMBIDL PROCEDURES USED FOR THE CONVERSION:
+------------------------------------------------------------------------------------
+../unipops/archive_140.pro ==> The conversion procedure: 
+                               takes input   ../unipops/nsave_140.arc
+                               writes output ../unipops/archive_140.dat
+
+../unipops/archive_data    ==> Defines the {archive_data} structure for converstion.  
+     
+ 
+../unipops/uni2tmb.pro     ==> Converts a single ASCII record: ../unipops/nsave
+../unipops/unipops.pro     ==> Development code for ../unipops/archive_140.pro 
+
+../unipops/lsave.ascii     ==> Apparently, the entire nsave_140.arc file in ASCII
+
+------------------------------------------------------------------------------------
+

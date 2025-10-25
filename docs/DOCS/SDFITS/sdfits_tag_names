@@ -1,0 +1,58 @@
+=======================================================================================
+   SDFITS variable names as of 13 April 2004
+
+   The IDL code 
+   sdd = mrdfits(lun, 1, hdr, status=status) ; makes data structure array
+                                               with tag names given below.
+
+==> an entry in the IDL column indicates that this TAG is defined in {gbt_data}
+    with tag name that in the IDL column.
+=======================================================================================
+SDFITS            IDL                      Description
+
+
+OBJECT         source      byte(32)        source name
+BANDWID        bw          D               bandwidth in Hz
+DATE_OBS       date        byte(32)        date and time of observation start
+EXPOSURE       tintg       D               effective integration time in seconds
+TSYS           tsys        D               system temperature in K 
+DATA           data        D(# chns)       data array in normalized units
+TDIM6          ----        ------          FITS single axis definition
+CTYPE1         ----        ------          FITS data value e.g. OBS
+CRVAL1         ----        ------          restfreq in another name
+CRPIX1         ref_ch      D               reference ('center') channel of spectrum
+CDELT1         delta_x     D               delta freq of x-axis in Hz
+CTYPE2         -----                       'RA'
+CRVAL2         ra          D               RA in Degrees
+CTYPE3         -----                       'DEC'
+CRVAL3         dec         D               DEC in Degrees
+CRVAL4         pol_id      L               polarization ID
+OBSERVER       observer    byte(32)        Observer ID
+OBSID          obsid       byte(32)        ID string describing observations
+SCAN           scan_num    L               scan number
+OBSMODE        scan_type   byte(32)        scan type string 
+FRONTEND       frontend    byte(16)        frontend ID string
+TCAL           tcal        D               noise tube CAL value in Kelvins
+VELDEF         vel_def     byte(8)         velocity reference frame ID string
+VFRAME         vframe      D               radial velocity of the reference frame m/s
+RVSYS          rvsys       D               radial velocity, Vsource - Vtelescope  m/s
+OBSFREQ        sky_freq    D               observed center frequency Hz
+LST            lst         D               LST at start of scan in sec 
+AZIMUTH        az          D               azimuth in degrees
+ELEVATIO       el          D               elevation in degrees
+RESTFREQ       rest_freq   D               rest frequency at band center in Hz
+SAMPLER        line_id     byte(32)        sampler description (e.g., "A1" or "A1xA3") 
+                                           7A in FITS!
+FEED           feed                        signal feed number    
+SRFEED         srfeed                      reference feed number
+BEAMXOFF       beamxoff                    beam XEL offset in degrees
+BEAMEOFF       beameoff                    beam EL offset  in degrees 
+SIDEBAND       sideband                    resulting sideband ('U'pper or 'L'ower) 1A
+PROCSEQN       procseqn    L               scan sequence number 
+PROCSIZE       procsize    L               number of scans in procedure
+LASTON         last_on     L               last 'on' for position switching
+LASTOFF        last_off    L               last 'off' for position switching
+VELOCITY       vel         D               line velocity in rest frame m/s.
+                                           this is the source velocity ???
+===========================================below added in SDFITS v1.1
+FOFFREF1       foffref1    D               frequency offset 1 for FS

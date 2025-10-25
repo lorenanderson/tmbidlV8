@@ -1,0 +1,6 @@
+;
+print,'Compiling TMB procedures...'
+print
+;
+.compile ../sandboxes/tmb/dnlabel.pro
+.compile ../sandboxes/tmb/rrlFLag.pro 

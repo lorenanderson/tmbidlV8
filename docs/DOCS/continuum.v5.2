@@ -1,0 +1,178 @@
+TMBIDL GBT Continuum Data Analysis for DCR data via SDFITS
+
+Read the v5.1 documentation.  This supercedes it in cases of overlap.
+
+There are five new Global variables that need to be changed in:
+
+../v5.0/INIT_FILES_V5.0
+
+; next three files are for converting SDFITS continuum data into TMBIDL 
+; !source_catalog is a master catalog of J2000. source positions
+; !c_SDFITS       is the SDFITS GBT data mode=cal file set by Cmake.pro
+; !condar_log     is a log of the continuum SDFITS file
+; !cmake_log      is a log of the Cmake actions to make !continuum_data
+; !continuum_data is the decoded continuum TMBIDL data file
+;
+defsysv, '!source_catalog', '../continuum/catalog/source_catalog'
+defsysv, '!c_SDFITS',       ' '
+defsysv, '!condar_log',     '../continuum/logs/condar.log'
+defsysv, '!cmake_log',      '../continuum/logs/cmake.log'
+defsysv, '!continuum_data', '../data/continuum/dat/Cdata.gbt'
+
+==> YOU NEED TO CHANGE THESE FOR YOUR LOCAL INSTALLATION <== 
+    ====================================================
+
+1. condar.pro  Syntax: condar,fully_qualified_file_name,num
+   ========================================================
+
+Still functions as it did.  It can scan a SDFITS file and parse
+records of varying lengths.
+
+It stores a log file containing information about the SDFITS data stream in:
+
+logfile=!condar_log  ; log of the input file
+
+This log file looks like:
+
+SDFITS file: /idl/idl/data/tests/T_7C43_01.cal.dcr.fits has  85582 records 
+
+REC      SCAN   OBJECT     POL RAH RAM RAS DECD DMIN DSEC  AZ    EL   SEQ TYPE    PTS
+
+       0    1 0542+4951     LL  05 42 34.5  +49 51 36.0  314.2  26.2   1  Peak:   297
+     297    1 0542+4951     RR  05 42 34.5  +49 51 36.0  314.2  26.2   1  Peak:   297
+     594    2 0542+4951     LL  05 42 37.7  +49 50 39.6  314.3  26.1   2  Peak:   295
+     889    2 0542+4951     RR  05 42 37.7  +49 50 39.6  314.3  26.1   2  Peak:   295
+    1184    3 0542+4951     LL  05 42 39.3  +49 51 24.6  314.4  26.1   3  Peak:   296
+etc.
+
+2. Cmake.pro  Syntax: cmake,fully_qualified_file_name
+   ==================================================
+
+This has been changed to the SDFITS file then to invoke condar.pro and then
+use the logfile to go back and parse the SDFITS file.  It creates a TMBIDL
+data file the has all the continuum data, whatever its length, in this
+single file:
+
+outfile=!continuum_file       ; {tmbidl_continuum_data}
+
+and it uses the Condar logfile to figure out how long each continuum
+data record is and what the procedure that acquired the data was.
+
+logfile=!condar_log
+
+3. get_source.pro Syntax: get_source,SOURCE,ra,dec,epoch,error
+   ===========================================================
+
+SDFITS does not pass the nominal source position for a continuum record. !
+So we have to use an external catalog, created by DSB, to associate a
+source name with a position and epoch.  Only B1950 and J2000 are valid
+epochs.  No epoch conversion is made.  Error=1 if source is not in
+the catalog.  If epochs do not match program halts. 
+
+catalog=!source_catalog   ; continuum positions for the sources
+
+Here is the beginning of this catalog.  We need to add an entry each time
+we change a source name, alas.....
+
+CONTINUUM SOURCE CATALOG =================
+DECEMBER 2007
+
+3C48         01 37 41.30    +33 09 35.13   J2000
+W3OH         02 27 04.1     +61 52 22.0    J2000
+3C123        04 37 04.40    +29 40 15.0    J2000
+3C147        05 42 36.127   +49 51 07.23   J2000
+
+ONLY J2000 AND B1950 POSITIONS SHOULD GO INTO THIS CONTINUUM SOURCE CATALOG (CSC)
+
+get_source  returns the J2000 RA/DEC in *DEGREES* and puts them in the TMBIDL
+header
+
+==============================================================================
+
+Once you generate the condar.log and Cdata.dat files you will want to
+copy them into a file with a meaningful name....
+
+==============================================================================
+
+Here is what the output of Cmake.pro looks like.  The output is also
+written to !cmake_log
+
+TMBIDL-->file='/idl/idl/data/tests/T_7C43_01.cal.dcr.fits'
+TMBIDL-->cmake,file
+% Compiled module: FXMOVE.
+% Compiled module: MRD_HREAD.
+% Compiled module: FXPAR.
+% Compiled module: GETTOK.
+% Compiled module: VALID_NUM.
+% Compiled module: MRD_SKIP.
+% Compiled module: MATCH.
+% Compiled module: MRD_STRUCT.
+MRDFITS: Binary table.  46 columns by  85582 rows.
+% Compiled module: IS_IEEE_BIG.
+% Compiled module: IEEE_TO_HOST.
+MRDFITS: Binary table.  46 columns by  85582 rows.
+
+Scanning SDFITS continuum data file ==> /idl/idl/data/tests/T_7C43_01.cal.dcr.fits
+/idl/idl/data/tests/T_7C43_01.cal.dcr.fits Contains      85582 records 
+
+SDFITS file: /idl/idl/data/tests/T_7C43_01.cal.dcr.fits has  85582 records 
+
+Number of discrete Continuum data records is   190
+
+% Compiled module: STRSPLIT.
+
+% Compiled module: TEN.
+                                                                       obs
+SDFITS scan  source        pol      RA  j2000    DEC       Az    El    seq  obsmode     #
+rec #     #                                             via center rec  #              pts
+   297    1 0542+4951        LL  05 42 36.1  +49 51 07.2  314.2  26.2   1  AZ:Peak:N   297
+   594    1 0542+4951        RR  05 42 36.1  +49 51 07.2  314.2  26.2   1  AZ:Peak:N   297
+   889    2 0542+4951        LL  05 42 36.1  +49 51 07.2  314.3  26.1   2  BAZ:Peak:   295
+  1184    2 0542+4951        RR  05 42 36.1  +49 51 07.2  314.3  26.1   2  BAZ:Peak:   295
+  1480    3 0542+4951        LL  05 42 36.1  +49 51 07.2  314.4  26.1   3  EL:Peak:N   296
+  1776    3 0542+4951        RR  05 42 36.1  +49 51 07.2  314.4  26.1   3  EL:Peak:N   296
+  2072    4 0542+4951        LL  05 42 36.1  +49 51 07.2  314.5  25.9   4  BEL:Peak:   296
+  2368    4 0542+4951        RR  05 42 36.1  +49 51 07.2  314.5  25.9   4  BEL:Peak:   296
+  2963    5 0542+4951        LL  05 42 36.1  +49 51 07.2  314.6  25.7   1  FocusSubr   595
+  3558    5 0542+4951        RR  05 42 36.1  +49 51 07.2  314.6  25.7   1  FocusSubr   595
+  3853    6 0542+4951        LL  05 42 36.1  +49 51 07.2  317.5  21.5   1  RA:TCJ:NO   295
+  4148    6 0542+4951        RR  05 42 36.1  +49 51 07.2  317.5  21.5   1  RA:TCJ:NO   295
+  4444    7 0542+4951        LL  05 42 36.1  +49 51 07.2  317.6  21.4   2  DEC:TCJ:N   296
+  4740    7 0542+4951        RR  05 42 36.1  +49 51 07.2  317.6  21.4   2  DEC:TCJ:N   296
+  5036    8 0542+4951        LL  05 42 36.1  +49 51 07.2  317.8  21.1   1  RA:TCJ2:N   296
+  5332    8 0542+4951        RR  05 42 36.1  +49 51 07.2  317.8  21.1   1  RA:TCJ2:N   296
+  5628    9 0542+4951        LL  05 42 36.1  +49 51 07.2  317.9  21.0   2  BRA:TCJ2:   296
+  5924    9 0542+4951        RR  05 42 36.1  +49 51 07.2  317.9  21.0   2  BRA:TCJ2:   296
+  6219   10 0542+4951        LL  05 42 36.1  +49 51 07.2  318.0  20.9   3  DEC:TCJ2:   295
+  6514   10 0542+4951        RR  05 42 36.1  +49 51 07.2  318.0  20.9   3  DEC:TCJ2:   295
+  6810   11 0542+4951        LL  05 42 36.1  +49 51 07.2  318.0  20.8   4  BDEC:TCJ2   296
+  7106   11 0542+4951        RR  05 42 36.1  +49 51 07.2  318.0  20.8   4  BDEC:TCJ2   296
+etc.
+
+The 'B' string denotes the fact that the slew is backwards, i.e. in the opposite direction...
+
+ 81406   92 G12.807-0.20     LL  18 14 14.9  -17 55 44.1  159.8  31.3   1  RA:TCJ2:N   596
+ 82002   92 G12.807-0.20     RR  18 14 14.9  -17 55 44.1  159.8  31.3   1  RA:TCJ2:N   596
+ 82598   93 G12.807-0.20     LL  18 14 14.9  -17 55 44.1  160.1  31.3   2  BRA:TCJ2:   596
+ 83194   93 G12.807-0.20     RR  18 14 14.9  -17 55 44.1  160.1  31.3   2  BRA:TCJ2:   596
+ 83791   94 G12.807-0.20     LL  18 14 14.9  -17 55 44.1  160.5  31.4   3  DEC:TCJ2:   597
+ 84388   94 G12.807-0.20     RR  18 14 14.9  -17 55 44.1  160.5  31.4   3  DEC:TCJ2:   597
+ 84985   95 G12.807-0.20     LL  18 14 14.9  -17 55 44.1  160.8  31.5   4  BDEC:TCJ2   597
+ 85582   95 G12.807-0.20     RR  18 14 14.9  -17 55 44.1  160.8  31.5   4  BDEC:TCJ2   597
+
+Last scan in file is=    95
+Record  number in SDFITS file is=        85582
+
+Made Continuum TMBIDL data file: ../data/continuum/dat/Cdata.dat
+TMBIDL-->
+
+================================================================================================
+
+Good thing we passed the 'B' string for backwards scans as we had to modify the following
+procedures to work backwards:
+
+mask.pro
+gauss.pro
+g.pro
+gg.pro
+

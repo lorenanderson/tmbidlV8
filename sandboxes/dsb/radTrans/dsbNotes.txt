@@ -1,0 +1,20 @@
+
+Steps via tmb:
+
+> start, 15
+> package,1  (package to see list)
+> @/mnt/drang/idl/tmbidlV8/source/HI_Models/DOCS/examples
+> los,cloud=ex1
+> radtrans,clouds=ex1
+
+RRL code:
+
+> start, 15
+> package,1  (package to see list)
+> .compile /mnt/drang/idl/tmbidlV8/sandboxes/dsb/radTrans/radtrans.pro
+> @/mnt/drang/idl/tmbidlV8/sandboxes/dsb/radTrans/examples
+> los,cloud=ex1
+> radtrans,clouds=ex1
+
+
+

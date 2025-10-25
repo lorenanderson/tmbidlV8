@@ -1,0 +1,183 @@
+;+
+; NAME:
+;       lpc
+;
+;            ======================
+;            Syntax: lpc, start_rec
+;            ======================
+;
+;          lpc  Use current fits to measure local pointing corrections
+;               (LPCs) or offset coordinates for extended sources.
+;               Currently works ONLY for PEAK and TCJ2 observing
+;               procedures.
+;
+;               INPUT: start_rec  starting record number (assumes 4 scans)
+;                      avg        keyword to use nsave averages (assumes 2 scans)
+;
+;               EXAMPLES: lpc, 23        (process offline records 23-26)
+;                         lpc, 40, /avg  (process nsave averages 40,42)
+;
+;
+;  10Dec07 by DSB
+;  11Feb08 dsb add option to use averages in nsaves (e.g., via tcjavg)
+;  14Jul09 dsb modify to use new version of bb that invokes nrset
+;  15Jul09 dsb modify code that processes from nsave (assume sequential)
+;-
+pro lpc, start_rec, avg=avg
+;
+on_error,2
+compile_opt idl2
+;on_ioerror,end_of_file
+;
+; get the starting record
+if n_params() eq 0 then begin
+    print,'The starting record number is required'
+    print,'======================'
+    print,'Syntax: lpc, start_rec'
+    print,'======================'
+    return
+endif
+
+
+; process tcj averages
+; assume RA: start_rec and Dec: start_rec+1
+if keyword_set(avg) then begin
+    ; RA scan
+    print, 'Process <RA> Scan'
+    print, 'Set the baseline regions'
+    getns, start_rec
+    raxx & freex & xx & bb,3 & gg,1 & pause
+    offset12 = !a_gauss[1]/3600.0
+    ; Dec scan
+    print, 'Process <Dec> Scan'
+    print, 'Set the baseline regions'
+    getns, start_rec+1
+    decx & freex & xx & bb,3 & gg,1 & pause
+    offset34 = !a_gauss[1]/3600.0
+    ; get cardinal coordinates
+    ra = !b[0].ra
+    dec = !b[0].dec
+    ; historical artifact
+    styp='BDE'
+    ; skip code below
+    goto, output
+endif
+
+
+; process either PEAK or TCJ2 scans
+; loop over the four scans (e.g., PEAK,TCJ2)
+; N.B., assumes two polarizations have been filled
+for i=start_rec,(start_rec+6),2 do begin
+
+    ; get the record
+    get,i
+
+    ; find the scan type
+    type=string(!b[0].scan_type)
+    styp=strmid(type,0,3)
+
+    ; get cardinal coordinates [degree]
+    az = !b[0].az
+    el = !b[0].el
+    ra = !b[0].ra
+    dec = !b[0].dec
+
+    ; find the scan type and determine the offsets [degree]
+    ; (N.B., the Gaussian parameters are in arcsec)
+    case styp of
+        'AZ:': begin
+               print, 'Process Az Scan'
+               print, 'Set the baseline regions'
+               azxx & freex & xx & bb,3 & gg,1 & pause
+               offset1 = !a_gauss[1]/3600.0
+               end
+        'BAZ': begin
+               print, 'Process BAz Scan'
+               azxx & freex & xx & b & xx & g & pause
+               offset2 = !a_gauss[1]/3600.0
+               end
+        'EL:': begin
+               print, 'Process AEl Scan'
+               print, 'Set the baseline regions'
+               elxx & freex & xx & bb,3 & gg,1 & pause
+               offset3 = !a_gauss[1]/3600.0
+               end
+        'BEL': begin
+               print, 'Process BEl Scan'
+               elxx & freex & xx & b & xx & g & pause
+               offset4 = !a_gauss[1]/3600.0
+               end
+        'RA:': begin
+               print, 'Process RA Scan'
+               print, 'Set the baseline regions'
+               raxx & freex & xx & bb,3 & gg,1 & pause
+               offset1 = !a_gauss[1]/3600.0
+               end
+        'BRA': begin
+               print, 'Process BRA Scan'
+               raxx & freex & xx & b & xx & g & pause
+               offset2 = !a_gauss[1]/3600.0
+               end
+        'DEC': begin
+               print, 'Process Dec Scan'
+               print, 'Set the baseline regions'
+               decx & freex & xx & bb,3 & gg,1 & pause
+               offset3 = !a_gauss[1]/3600.0
+               end
+        'BDE': begin
+               print, 'Process BDec Scan'
+               decx & freex & xx & b & xx & g & pause
+               offset4 = !a_gauss[1]/3600.0
+               end
+         else: begin
+               print,'Not a valid type'
+               return
+               end
+    endcase
+endfor
+
+; average forward/backward to remove hysteresis [degree]
+offset12 = (offset1 + offset2)/2.0
+offset34 = (offset3 + offset4)/2.0
+
+
+output:
+
+
+; print out results
+; (N.B. use angle on the sky for the horizontal coordinate---e.g., cross elevation)
+if (styp eq 'BEL') then begin
+    print, ' '
+    print, '-------------------------------------------------'
+    print,offset12*3600.0*cos(el/!radeg),offset34*3600.0, $
+          format = '("LPCs  (XEl = ", f6.2, " arcsec; El = ", f6.2, " arcsec)")' 
+    print, ' ' 
+    print, '     Az            El'
+    radec,az,el,ideg,imin,xsec,idg,imn,xsc
+    print,ideg,imin,xsec,idg,imn,xsc, $
+          format='(i02,1x,i02,1x,f07.4,2x,i03,1x,i02,2x,f06.3, "  (Original)")'
+    radec,(az+offset12),(el+offset34),ideg,imin,xsec,idg,imn,xsc
+    print,ideg,imin,xsec,idg,imn,xsc, $
+          format='(i02,1x,i02,1x,f07.4,2x,i03,1x,i02,2x,f06.3, "  (Corrected)")'
+    print, '-------------------------------------------------'
+    print, ' '
+endif
+if (styp eq 'BDE') then begin
+    print, ' '
+    print, '-------------------------------------------------'
+    print,offset12*3600.0*cos(dec/!radeg),offset34*3600.0, $
+          format = '("LPCs  (XDec = ", f6.2, " arcsec; Dec = ", f6.2, " arcsec)")' 
+    print, ' ' 
+    print,!b[0].epoch, format='("     RA              Dec       (",f7.2,")")' 
+    radec,ra,dec,ideg,imin,xsec,idg,imn,xsc
+    print,ideg,imin,xsec,idg,imn,xsc, $
+          format='(i02,1x,i02,1x,f07.4,2x,i03,1x,i02,2x,f06.3, "  (Original)")'
+    radec,(ra+offset12),(dec+offset34),ideg,imin,xsec,idg,imn,xsc
+    print,ideg,imin,xsec,idg,imn,xsc, $
+          format='(i02,1x,i02,1x,f07.4,2x,i03,1x,i02,2x,f06.3, "  (Corrected)")'
+    print, '-------------------------------------------------'
+    print, ' '
+endif
+
+return
+end

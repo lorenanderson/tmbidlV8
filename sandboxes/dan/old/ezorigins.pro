@@ -1,0 +1,418 @@
+pro ezorigins,xmin=xmin,xmax=xmax,ymin=ymin,ymax=ymax,$
+            dense=dense,minne=minne,minnp=minnp,bar=bar,$
+            cygx=cygx,extend=extend,x=x,noco=noco,nocgps=nocgps,$
+            rings=rings,runaway=runaway,stats=stats,$
+            agemin=agemin,agemax=agemax,help=help,ps=ps
+;+
+; NAME: EZORIGINS
+;       
+;        =========================================================
+;        Syntax:ezorigins,xmin=xmin,xmax=xmax,ymin=ymin,ymax=ymax,$
+;            dense=dense,minne=minne,minnp=minnp,bar=bar,$
+;            cygx=cygx,extend=extend,x=x,noco=noco,nocgps=nocgps,$
+;            rings=rings,runaway=runaway,stats=stats,$
+;            agemin=agemin,agemax=agemax, help=help,ps=ps
+;        =========================================================
+;
+;   ezorigins - plot where the stars with proper motions in Cyg OB2
+;   ---------   originate from
+;
+;
+;   KEYWORDS:  xmin - minimum desired Galactic Longitude in degrees
+;              xmax - maximum desired Galactic Longitude in degrees             
+;              ymin - minimum desired Galactic Latitude in degrees
+;              ymax - maximum desired Galactic Latitude in degrees
+;              noco - don't draw contours for CO (H2) emission
+;            nocgps - don't draw continuum emission contours
+;             dense - plot only the stars coming from the densest ne
+;                       regions in the CGPS
+;             minne - minimum electron density to qualify a regions as high
+;                       density. The default is 200 cm^-3. Must be used
+;                       with dense keyword
+;             minnp - minimum column density to qualify a regions as high
+;                       density. The default is 2e20 cm^-3. Must be used
+;                       with dense keyword
+;              cygx - plot the region of the entire Cygnus X complex
+;            extend - draw star paths that are outside of the plotted
+;                     area, up to the border
+;           runaway - draw runaway lines and origins in blue  
+;               bar - draw a 100 pc scale bar
+;                 x - draw an X to indicate origins
+;            agemin - set a minimum age for the stars to be plotted 
+;            agemax - set a maximum age for the stars to be plotted
+;              help - gives this help
+;                ps - creates .ps file 
+;
+;-
+; MODIFICATION HISTORY:
+;
+; V8.0 18 July 2017 drr
+;
+;-
+;
+on_error,!debug ? 0 : 2
+compile_opt idl2  
+;
+if Keyword_Set(help) then begin & get_help,'ezorigins' & return & endif 
+;
+if Keyword_Set(ps) then printon
+;
+color=!red
+case !clr of  ; take care of PostScript 
+             1: clr=color 
+          else: clr=!d.name eq 'PS' ? !black : !white
+endcase
+;
+oldplthdr=!plthdr
+hdroff
+;
+;
+; Table of pm velocities, distances, ages  for stars in DANCe paper
+;fname='/home/danryb/Cygnus/data/ProperMotions/pmoriginsUPDATED.dat'
+fname='/home/danryb/Cygnus/data/ProperMotions/pmoriginsUPDATED2.dat'
+data=' ' 
+read_table, fname, data=data, /silent
+mt91=data.mt91 & mt91=ulong(mt91)
+npm=n_elements(mt91)
+pmra=data.pmra
+pmdec=data.pmdec
+pm=data.pm
+vpmra=data.vpmra
+vpmdec=data.vpmdec
+vpm=data.vpm
+age=data.age
+distance=data.distance
+angle=data.angle
+glpm=data.gl
+gbpm=data.gb
+gl_origin=data.gl_origin
+gb_origin=data.gb_origin
+;
+if ~keyword_set(agemin) then agemin=0.00
+if ~keyword_set(agemax) then agemax=10.0
+agerange=where(age ge agemin and age le agemax)
+mt91=mt91[agerange]
+npm=n_elements(mt91)
+pmra=pmra[agerange]
+pmdec=pmdec[agerange]
+pm=pm[agerange]
+vpmra=vpmra[agerange]
+vpmdec=vpmdec[agerange]
+vpm=vpm[agerange]
+age=age[agerange]
+distance=distance[agerange]
+angle=angle[agerange]
+glpm=glpm[agerange]
+gbpm=gbpm[agerange]
+gl_origin=gl_origin[agerange]
+gb_origin=gb_origin[agerange]
+;
+syms,1,0,1
+;
+; Set l and b ranges
+;xmin=79.5 & xmax=81 & ymin=0 & ymax=1.5
+if ~keyword_set(xmin) then xmin=79.0
+if ~keyword_set(xmax) then xmax=82.0
+if ~keyword_set(ymin) then ymin=-0.5
+if ~keyword_set(ymax) then ymax=2.0
+if keyword_set(cygx) then begin
+   xmin=72.875 & xmax=86.750 & ymin=-4 & ymax=5
+endif
+plot,glpm,gbpm,xrange=[xmax,xmin],yrange=[ymin,ymax],/isotropic,$
+     title="",xtitle="Galactic Latitude",$
+     ytitle="Galactic Longitude",charsize=2,charthick=2,psym=8,/xstyle,/ystyle
+;
+;
+; Read in CfA 1.2m data
+infile ='/data/co/mini/DHT10_Cygnus_interp.fits'
+mini=mrdfits(infile,0,hdr,status=status,/silent)
+;
+v0  = -1.128982E+02 & dv =  6.501820E-01 & vlsr=findgen(256) & vlsr=vlsr*dv + v0
+gl0 = 8.700000E+01  & dl = -1.250000E-01 & gl=findgen(121) & gl=gl*dl + gl0
+gb0 = -4.000000     & db = +1.250000E-01 & gb=findgen(73) & gb=gb*db + gb0
+;
+bzero  = 5.839462E+00 & bscale = 2.109709E-04
+;
+; Take care of longitude (x) and latitude (y) ranges
+gl_idx=where(gl ge xmin and gl le xmax) & gl=gl[gl_idx] & nl=n_elements(gl)
+gb_idx=where(gb ge ymin and gb le ymax) & gb=gb[gb_idx] & nb=n_elements(gb)
+xmn=min(gl_idx) & ymn=min(gb_idx)
+;
+;
+;
+ncfa=make_array(nl,nb)     ; Array for contour
+for i=0,nl-1 do begin
+    for j =0,nb-1 do begin
+       x=mini[*,i+xmn,j+ymn] ; grab velocities
+       idx=where(x eq -32768, count) ; identify invalid values
+       spect=float(x)*bscale+bzero ; convert to km/s
+       if count ne 0 then spect[idx]=0 ; set invalid values to 0 
+       sumspect=total(spect) ; integrate
+       wco=sumspect*dv
+       ncfa[i,j]=wco
+     endfor
+endfor
+;
+xco=2.e20 ; Value accepted in Heyer & Dame A&A paper
+z=where(ncfa lt 0.000) & ncfa[z]=0.000
+Nh2=xco*ncfa ; N_H2 = X_CO * W_CO
+Np=2.*Nh2    ; N_protons = N_HI + 2*N_H2
+;
+mn=min(Np) & mx=max(Np) ; gradient color based only on velocities on plot
+lines=100. & spacing=(mx-mn)/(lines-3.)
+levels=(mn-spacing)+findgen(lines)*spacing -3
+;
+colors=findgen(lines)*2.45 
+xlab='Galactic Longitude [deg]' & ylab='Galactic Latitude [deg]'
+title = 'Emission in Cyg OB2'
+;
+if ~keyword_set(noco) then begin
+   contour,Np,gl,gb,levels=levels,/overplot,/fill,c_colors=colors
+endif
+;
+;
+;
+;
+; Read in and plot (as contours) CGPS continuum emission data
+file1 = '/data/dan/CGPS/l74-79_b0-5.fits'
+file2 = '/data/dan/CGPS/l74-79_b-3-1.fits'
+file3 = '/data/dan/CGPS/l78-83_b0-5.fits'
+file4 = '/data/dan/CGPS/l78-83_b-3-1.fits'
+file5= '/data/dan/CGPS_ML1_1420_MHz_I_image.fits'
+file6= '/data/dan/CGPS_ML2_1420_MHz_I_image.fits'
+file7= '/data/dan/CGPS_MM1_1420_MHz_I_image.fits'
+file8= '/data/dan/CGPS_MM2_1420_MHz_I_image.fits'
+file9= '/data/dan/CGPS_MP1_1420_MHz_I_image.fits'
+file10='/data/dan/CGPS_MP2_1420_MHz_I_image.fits'
+reg1 = mrdfits(file1,0,hdr,status=status,/silent)
+reg2 = mrdfits(file2,0,hdr,status=status,/silent)
+reg3 = mrdfits(file3,0,hdr,status=status,/silent)
+reg4 = mrdfits(file4,0,hdr,status=status,/silent)
+reg5 = mrdfits(file5,0,hdr,status=status,/silent)
+reg6 = mrdfits(file6,0,hdr,status=status,/silent)
+reg7 = mrdfits(file7,0,hdr,status=status,/silent)
+reg8 = mrdfits(file8,0,hdr,status=status,/silent)
+reg9 = mrdfits(file9,0,hdr,status=status,/silent)
+reg10 = mrdfits(file10,0,hdr,status=status,/silent)
+;
+dl=-4.9999994e-03 & db=4.9999994e-03
+def_l=(findgen(1024)-513)*dl & def_b=(findgen(1024)-513)*db ; to simplify typing
+l1=def_l+7.675e+01 & b1=def_b + 3.000
+l2=def_l+7.675e+01 & b2=def_b - 1.000
+l3=def_l+8.075e+01 & b3=def_b + 3.00
+l4=def_l+8.075e+01 & b4=def_b - 1.000
+l5=def_l+8.875e+01 & b5=def_b - 1.000
+l6=def_l+8.875e+01 & b6=def_b + 3.000
+l7=def_l+8.475e+01 & b7=def_b - 1.000
+l8=def_l+8.475e+01 & b8=def_b + 3.000
+l9=def_l+7.275e+01 & b9=def_b - 1.000
+l10=def_l+7.275e+01 & b10=def_b + 3.000
+;
+;
+; Use optical depth and emission measure relationship:
+;    tau = 3.28*10^-7 * (T_e/10^4K)^-1.35 * (nu/GHz)^-2.1 * (EM/pccm^-6)
+;
+T_e=1e4 ; Typical HII region electron temperature in K
+nu=1420e6 ; 1420 MHz frequency
+a=3.28e-7 ; constant in optical depth equation
+; Define b to be all of the terms multiplying EM in the right hand
+;    side of the equation:
+b = a * (T_e/(1e4))^(-1.35) * (nu/1e9)^(-2.1)
+;
+; Calculate tau: 
+;      Each region (reg1,reg2,reg3,reg4) is an array of values of T_b.
+;      First, make sure all of the values are numbers
+nan1=where(~finite(reg1)) & reg1[nan1]=0
+nan2=where(~finite(reg2)) & reg2[nan2]=0
+nan3=where(~finite(reg3)) & reg3[nan3]=0
+nan4=where(~finite(reg4)) & reg4[nan4]=0
+nan5=where(~finite(reg5)) & reg5[nan5]=0
+nan6=where(~finite(reg6)) & reg6[nan6]=0
+nan7=where(~finite(reg7)) & reg7[nan7]=0
+nan8=where(~finite(reg8)) & reg8[nan8]=0
+nan9=where(~finite(reg9)) & reg9[nan9]=0
+nan10=where(~finite(reg10)) & reg10[nan10]=0
+;      Then, using the optically thin limit (e.g. T_b=T_e*tau), tau=T_b/T_e
+tau1=reg1/T_e
+tau2=reg2/T_e
+tau3=reg3/T_e
+tau4=reg4/T_e
+tau5=reg5/T_e
+tau6=reg6/T_e
+tau7=reg7/T_e
+tau8=reg8/T_e
+tau9=reg9/T_e
+tau10=reg10/T_e
+;
+; Now divide tau by b. This will isolate EM 
+EM1=tau1/b
+EM2=tau2/b
+EM3=tau3/b
+EM4=tau4/b
+EM5=tau5/b
+EM6=tau6/b
+EM7=tau7/b
+EM8=tau8/b
+EM9=tau9/b
+EM10=tau10/b
+;
+allEM=[EM1,EM2,EM3,EM4,EM5,EM6,EM7,EM8,EM9,EM10]
+;print,max(allEM)
+;print,avg(allEM[where(allEM gt 0)])
+;
+; Now use the definition of EM to solve for n_e:
+;      EM=Integral(n_e^2 ds) = n_e^2 * L,  where L is the path length
+;                                           through the nebula 
+;
+;dist=1.33e+03 ; distance to Cyg OB2 in pc (Kiminki et al. (2015))
+dist=1.37e+03
+;theta=4.9999994e-03 ; angle of a pixel in degrees
+theta=0.0092409652 ; calulated using ra and dec-- NOT gl,gb
+theta=theta/!radeg ; angle in radians
+pxsz=dist*tan(theta) ; width of an individual pixel in pc
+;
+L=pxsz
+n_e1=sqrt(EM1/L)
+n_e2=sqrt(EM2/L)
+n_e3=sqrt(EM3/L)
+n_e4=sqrt(EM4/L)
+n_e5=sqrt(EM5/L)
+n_e6=sqrt(EM6/L)
+n_e7=sqrt(EM7/L)
+n_e8=sqrt(EM8/L)
+n_e9=sqrt(EM9/L)
+n_e10=sqrt(EM10/L)
+;
+;
+all=[n_e1,n_e2,n_e3,n_e4,n_e5,n_e6,n_e7,n_e8,n_e9,n_e10]
+mx=max(all)
+mn=min(all[where(all gt 0)])
+em_levels=findgen(50)*max(all)/50+mn
+;
+;if Keyword_Set(log) then begin & em_levels=10^(findgen(50)/49.*3.36)+ 155.5 & endif
+if Keyword_Set(log) then begin & em_levels=10^(findgen(50)/49.*alog10(mx)) + mn & endif
+em_colors=findgen(50)*5
+;
+;
+;   
+;
+; Take care of longitude (x) and latitude (y) ranges and titles
+
+xlab='Galactic Longitude [deg]' & ylab='Galactic Latitude [deg]'
+; Plot n_e
+if ~keyword_set(nocgps) then begin
+   contour,n_e1,l1,b1,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e2,l2,b2,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e3,l3,b3,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e4,l4,b4,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e5,l5,b5,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e6,l6,b6,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e7,l7,b7,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e8,l8,b8,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e9,l9,b9,levels=em_levels,/overplot,c_colors=!red
+   contour,n_e10,l10,b10,levels=em_levels,/overplot,c_colors=!red
+endif
+;
+;
+; Fix axes
+axis,xaxis=0,xrange=[xmax,xmin],xtickname=replicate(' ', 7),$
+     xtitle='',xthick=2.5,/xstyle
+axis,xaxis=1,xrange=[xmax,xmin],xtickname=replicate(' ', 7),$
+     xtitle='',xthick=2.5,/xstyle
+axis,yaxis=0,xrange=[ymax,ymin],ytickname=replicate(' ', 7),$
+     ytitle='',ythick=2.5,/ystyle
+axis,yaxis=1,xrange=[ymax,ymin],ytickname=replicate(' ', 7),$
+     ytitle='',ythick=2.5,/ystyle
+;
+;
+;
+;
+;
+count=0
+;
+for i=0,npm -1 do begin
+   newlpt=gl_origin[i]
+   newbpt=gb_origin[i]
+   vskycolor=!green
+   if ((mt91[i] eq 573 or mt91[i] eq 473 or mt91[i] eq 457 or $
+        mt91[i] eq 429 or mt91[i] eq 485 or mt91[i] eq 492) and $
+       keyword_set(runaway)) then begin
+      vskycolor=!blue
+   endif
+   if (newlpt gt xmin and newlpt lt xmax and newbpt gt ymin and newbpt lt ymax)$
+   then begin
+      plots,glpm[i],gbpm[i] & plots,newlpt,newbpt,/continue,color=vskycolor
+      if keyword_set(x) then begin
+         origincolor=!white
+         if ((mt91[i] eq 573 or mt91[i] eq 473 or mt91[i] eq 457 or $
+              mt91[i] eq 429 or mt91[i] eq 485 or mt91[i] eq 492) and $
+             keyword_set(runaway)) then begin
+            origincolor=!blue
+         endif
+         oplot,[newlpt],[newbpt],psym=7,symsize=2,thick=4,color=origincolor
+      endif
+   endif else begin
+      if keyword_set(extend) then begin
+         point1=[glpm[i],newlpt] & point2=[gbpm[i],newbpt]
+         oplot,point1,point2,color=vskycolor
+      endif
+      count=count+1
+   endelse
+endfor
+;
+if count gt 0 then begin
+   fmt='(a9,1x,i3,1x,a27)'
+   print,"There are",count,"stars out of the plot range",format=fmt
+endif   
+;
+if keyword_set(dense) then begin
+   fmt='(a9,1x,i3,1x,a44,1x,i4,1x,a12,1x,e8.2,1x,a5)'
+   print,"There are",totaldensecount,$
+         "stars originating from regions with n_e over",$
+         threshhold_ne,"cm^-3 and Np over",threshhold_np,$
+         "cm^-2",format=fmt
+endif   
+;
+;
+;
+;
+; Draw 50 pc par if keyword is passed
+if keyword_set(bar) then begin
+   ;dist=1.33e+03 ; distance to Cyg OB2 in pc (Kiminki et al. (2015))
+   dist=1.37e+03
+   pcs = 100                    ; size of bar in pc
+   theta=atan(pcs/dist) ; angle in radians
+   theta=theta*!radeg ; angle in degrees
+   oplotscale,80.25,.25,theta,'100 pc',charsize=1.5,charthick=3.0,thick=3.0,color=!white
+   euler,80.25,.25,racenter,deccenter,2
+   deccirc=deccenter+theta
+   euler,racenter,deccirc,glcirc,gbcirc,1
+   ;print,sqrt((glcirc-80.25)^2+(gbcirc-.25)^2)
+   ;print,theta 
+endif
+;
+;
+;
+if keyword_set(rings) then begin 
+   vmean=16.9603171 ; avg 2D velocity -- use vstats.pro 
+   ages=findgen(5)*2+2 & agess=ages*1e6*31557600. ; convert time to seconds
+   radii=vmean*agess/3.08567758149137e13          ; convert to pc
+   ringcolor=!green
+   ;dist=1.33e+03 & thetas=atan(radii/dist) & thetas=thetas*!radeg
+   dist=1.37e+03 & thetas=atan(radii/dist) & thetas=thetas*!radeg
+   for i=0,4 do begin
+      tvcircle,thetas[i]/2.0,80.15,1.05,!green,/data,thick=8
+;      xyouts,80.15,1.05-(thetas[i]/2.0)*1.01,"Myr",color=!black
+   endfor
+endif
+;
+;
+;
+;
+;
+if Keyword_Set(ps) then printoff
+;
+!plthdr=oldplthdr
+;
+return
+end

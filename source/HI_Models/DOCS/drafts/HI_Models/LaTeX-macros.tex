@@ -1,0 +1,113 @@
+%%          Author-defined commands
+%----------------------------------------------------------------------
+%%
+\newcommand{\nraoblurb}{The National Radio Astronomy Observatory is
+a facility of the National Science Foundation operated under cooperative
+agreement by Associated Universities, Inc.}
+% misc tools 
+\newcommand{\nexpo}[2]{\ensuremath{{#1}\times10^{#2}}\xspace}
+\newcommand{\expo}[1]{\ensuremath{10^{#1}}\xspace}
+\newcommand{\y}[1]{\ensuremath{y_{#1}}\xspace}
+\newcommand{\yp}[1]{\ensuremath{y_{#1}^{+}}\xspace}
+\newcommand{\ypp}[1]{\ensuremath{y_{#1}^{++}}\xspace}
+% Define \lsim and \gsim per AAS LaTeX macros
+\newcommand{\gsim}{\ensuremath{\,\gtrsim\,}\xspace}
+\newcommand{\lsim}{\ensuremath{\,\lesssim\,}\xspace}
+%
+% special symbols
+%
+\newcommand{\gl}{\ensuremath{\ell}\xspace}
+\newcommand{\gb}{\ensuremath{{\it b}}\xspace}
+\newcommand{\absb}{\ensuremath{\vert\,\gb\,\vert}\xspace}
+\newcommand{\vlsr}{\ensuremath{V_{\rm LSR}}\xspace}
+\newcommand{\lb}{\ensuremath{(\gl,\gb)}\xspace}
+\newcommand{\lv}{\ensuremath{(\gl,v)}\xspace}
+\newcommand{\vb}{\ensuremath{(\gb,v)}\xspace}
+\newcommand{\lbv}{\ensuremath{(\gl,\gb,v)}\xspace}
+\newcommand{\ra}{\ensuremath{\alpha}\xspace}
+\newcommand{\dec}{\ensuremath{\delta}\xspace}
+\newcommand{\radec}{\ensuremath{(\ra,\dec)}\xspace}
+\newcommand{\ngc}[1]{NGC\thinspace #1}
+\newcommand{\ic}[1]{IC\thinspace #1}
+\newcommand{\sgr}[1]{Sgr\thinspace #1}
+% ----- units
+\newcommand{\kms}{\ensuremath{\,{\rm km\,s^{-1}}}\xspace}
+\newcommand{\kmskpc}{\ensuremath{\,{\rm km\,s^{-1}\,kpc^{-1}}}\xspace}
+\newcommand{\kmsch}{\ensuremath{\,{\rm km\,s^{-1}\,chan^{-1}}}\xspace}
+\newcommand{\microns}{\ensuremath{\,\mu{\rm m}}\xspace}
+\newcommand{\m}{\ensuremath{\,{\rm m}}\xspace}
+\newcommand{\cm}{\ensuremath{\,{\rm cm}}\xspace}
+\newcommand{\pc}{\ensuremath{\,{\rm pc}}\xspace}
+\newcommand{\kpc}{\ensuremath{\,{\rm kpc}}\xspace}
+\newcommand{\K}{\ensuremath{\,{\rm K}}\xspace}
+\newcommand{\mK}{\ensuremath{\,{\rm mK}}\xspace}
+\newcommand{\gyr}{\ensuremath{\,{\rm Gyr}}\xspace}
+\newcommand{\myr}{\ensuremath{\,{\rm Myr}}\xspace}
+\newcommand{\yr}{\ensuremath{\,{\rm yr}}\xspace}
+\newcommand{\mhz}{\ensuremath{\,{\rm MHz}}\xspace}
+\newcommand{\ghz}{\ensuremath{\,{\rm GHz}}\xspace}
+\newcommand{\percc}{\ensuremath{\,{\rm cm^{-3}}}\xspace}
+\newcommand{\persc}{\ensuremath{\,{\rm cm^{-2}}}\xspace}
+\newcommand{\hr}{\ensuremath{\,{\rm hr}}\xspace}
+\newcommand{\degree}{\ensuremath{\,^\circ}\xspace}
+\newcommand{\degper}{\ensuremath{\rlap.{^{\circ}}}}
+\newcommand{\arcmper}{\ensuremath{\rlap.{^{\prime}}}}
+\newcommand{\arcsper}{\ensuremath{{\rlap.{^{\prime\prime}}}}}
+\newcommand{\jy}{\,Jy\xspace}
+\newcommand{\jyb}{\ensuremath{{\rm \,Jy\,beam^{-1}}}\xspace}
+\newcommand{\mjy}{\,mJy\xspace}
+\newcommand{\mjyb}{\ensuremath{{\rm \,mJy\,beam^{-1}}}\xspace}
+\newcommand{\microjy}{\ensuremath{{\rm \,\mu Jy}}\xspace}
+\newcommand{\microjyb}{\ensuremath{{\rm \,\mu Jy\,beam^{-1}}}\xspace}
+%
+\newcommand{\dexkpc}{\ensuremath{{\,{\rm dex\, kpc^{-1}}}}\xspace}
+\newcommand{\ta}{\ensuremath{{T_{A}}}\xspace}
+\newcommand{\te}{\ensuremath{{T_{e}}}\xspace}
+\newcommand{\tc}{\ensuremath{{T_{C}}}\xspace}
+\newcommand{\tsys}{\ensuremath{{T_{sys}}}\xspace}
+\newcommand{\lte}{\ensuremath{{T_{e}^{\ast}}}\xspace}
+\newcommand{\EM}{\ensuremath{{\,{\rm pc}\,{\rm cm}^{-6}}}\xspace}
+%
+\newcommand{\ev}{\ensuremath{{\,{\rm eV}}}\xspace}
+%
+\newcommand{\msun}{\ensuremath{{\rm \,M_\odot}}\xspace}     % solar mass
+\newcommand{\rsun}{\ensuremath{{\rm \,R_\odot}}\xspace}     % solar radius
+\newcommand{\lsun}{\ensuremath{{\rm \,L_\odot}}\xspace}     % solar luminosity
+\newcommand{\ro}  {\ensuremath{{\rm \,R_0}}\xspace}         % Sun-GC distance
+\newcommand{\Thetao}{\ensuremath{\,\Theta_0}\xspace} 
+                                            % LSR circular velocity wrt GC at solar orbit 
+\newcommand{\Omegao}{\ensuremath{\,\Omega_0}\xspace} 
+                                            % LSR angular velocity wrt GC at Solar orbit
+\newcommand{\rgal}{\ensuremath{{\rm \,R_{\rm G}}}\xspace}   % Galactocentric radius
+\newcommand{\dsun}{\ensuremath{{\rm \,d_\sun}}\xspace}          % distance from Sun
+\newcommand{\ThetaR}{\ensuremath{\,\Theta_{\rgal}}\xspace} % LSR circular velocity wrt GC 
+\newcommand{\OmegaR}{\ensuremath{\,\Omega_{\rgal}}\xspace} % LSR angular velocity wrt GC
+
+% ----- atoms etc.
+\newcommand{\h}[1]{\ensuremath{^{#1}{\rm H}}\xspace}
+\newcommand{\hi}{{\rm H\,{\small I}}\xspace}
+\newcommand{\hii}{{\rm H\,{\small II}}\xspace}
+\newcommand{\oiii}{{\rm O\,{\small III}}\xspace}
+\newcommand{\htwo}{\ensuremath{{\rm H_2}}\xspace}
+\newcommand{\he}[1]{\ensuremath{^{#1}{\rm He}}\xspace}
+%recombination lines
+\newcommand{\hal}[1]{\ensuremath{{\rm H}\,{#1}\,\alpha\xspace}}
+\newcommand{\hna}{\ensuremath{{\rm H}\,{\rm n}\,\alpha\xspace}}
+\newcommand{\hnaa}{\ensuremath{\langle\,\hna\,\rangle\xspace}}
+\newcommand{\hnb}{\ensuremath{{\rm H}\,{\rm n}\,\beta\xspace}}
+\newcommand{\hng}{\ensuremath{{\rm H}\,{\rm n}\,\gamma\xspace}}
+% 12 and 13 CO amd other molecules
+\newcommand{\co} {\ensuremath{^{\rm 12}{\rm CO}}\xspace}
+\newcommand{\cor}{\ensuremath{^{\rm 13}{\rm CO}}\xspace}
+\newcommand{\wco}{\ensuremath{ {\rm W_{\rm CO}}}\xspace}
+\newcommand{\Kkms}{\ensuremath{\K\kms}\xspace}
+%\newcommand{}{\ensuremath{\rm }\xspace}
+\newcommand{\oh}{\ensuremath{\rm OH}\xspace}
+\newcommand{\ammonia}{\ensuremath{\rm NH_3}\xspace}
+\newcommand{\form}{\ensuremath{\rm H_2CO}\xspace}
+\newcommand{\sio}{\ensuremath{\rm SiO}\xspace}
+\newcommand{\hcop}{\ensuremath{\rm HCO^+}\xspace}
+\newcommand{\methanol}{\ensuremath{\rm CH_3OH}\xspace}
+\newcommand{\hcn}{\ensuremath{\rm HCN}\xspace}
+\newcommand{\water}{\ensuremath{\rm H_2O}\xspace}
+%\newcommand{}{\ensuremath{\rm }\xspace}

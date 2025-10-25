@@ -1,0 +1,255 @@
+====================================================================
+         GAUSSIAN FITS WITH FIXED PARAMETER VALUES  
+
+  28jul08 tmb's birthday
+  29jul08 tmb added gfix.pro and removed setgfix.pro (see EOF)
+====================================================================
+
+Sometimes one wants Gaussian fits wherein one or more Gaussian 
+parameters is held constant.  A classic example is for setting
+upper limits on line detections for the 3-He project.  We usually
+want to fix the linewidth, and perhaps also the line center, and
+force a fit.
+
+To provide this functionality we use the PARINFO KeyWord supplied
+in the Markwart procedure MPCURVEFIT, which is a transparent, and
+numerically far superior alogrithm, than the IDL CURVEFIT procedure.
+
+PARINFO is a KeyWord structure with a large number of possible
+structure variables of great power, NONE of which is needed for
+a vanilla, unconstrained fit of an arbitrary function.  See the
+documentation associated with MPCURVEFIT for details.
+
+We are only going to use the PARINFO.FIXED variable at the moment,
+but I took the liberty of making the structure a bit more complex
+just in case we find the need for greater power.  
+
+We define a new system variable structure !parinfo.
+Each Gaussian component needs 3 variables: height, center, and width.
+
+!parinfo[0].height_1    <= string to identify this component in order
+                           to keep sane
+           .value       <= initial value of height in current line units
+                           (NOT USED! see below)
+           .fixed       <= Boolean:  1=fix the fit at specified value
+                                     0=let fit run free
+           .comment     <= string variable.  you can set it to anything
+                           you please. it will be ignored by MPCURVEFIT
+
+!parinfo[1].center_1    
+           .value       <= initial value of center in current line units
+                           (NOT USED! see below)
+           .fixed
+           .comment
+!parinfo[2].width_1
+           .value       <= initial value of width in current line units
+                           (NOT USED! see below)
+           .fixed
+           .comment
+
+....
+
+!parinfo[27].height_1
+           .value
+           .fixed
+           .comment
+!parinfo[28].center_1
+           .value
+           .fixed
+           .comment
+!parinfo[29].width_1
+           .value
+           .fixed
+           .comment
+
+
+!parinfo is a structure with 30 elements because each Gaussian
+requires 3 parameters and TMBIDL sets !ngauss_max=10 at startup.
+(See why I decided to put a label on each structure element so
+we can ID what line fit and line component is what. 
+....................................................................................
+Define the new !parinfo system variable structure by putting
+the code below in your GLOBALS_V5.0 script:
+                    or GLOBALS_V5.1 script (whichever you are using).
+
+defsysv, '!ngauss', 1   ;  number of Gaussians to fit to spectrum;
+;
+parinfo={parname:'height', value:0D, fixed:0, comment:''}  ; define PARINFO for mpcurvefit
+defsysv, '!parinfo', replicate(parinfo, 3*!ngauss_max)     ; H,C,W for each Gaussian 
+; now set the PARINFO structure  labels correctly
+h='height_' & c='center_' & w='width_' &
+siz=3*!ngauss_max-1
+for i=0,siz,3 do begin & !parinfo[i].parname=h+strtrim(fstring(i/3,'(i2)'),2) & endfor
+for i=1,siz,3 do begin & !parinfo[i].parname=c+strtrim(fstring(i/3,'(i2)'),2) & endfor
+for i=2,siz,3 do begin & !parinfo[i].parname=w+strtrim(fstring(i/3,'(i2)'),2) & endfor
+;
+defsysv, '!bgauss', 0L  
+
+Note that the first and last line above are already in the GLOBALS script. Put the
+new code here.
+....................................................................................
+
+My initial thoughts on how to do fixed fits is to do them only with the
+function G (not GG).  We can discuss this, but right now only G.PRO
+has been altered by adding two commands:  
+
+;  fill the par_info structure
+par_info=!parinfo[0:3*!ngauss-1]
+
+...
+
+yfit = mpcurvefit(gauss_x[bpix:epix],gauss_y[bpix:epix],$
+                  weightf,a,sigmaa,function_name="mgauss",$
+                  parinfo=parinfo,chisq=chisq,itmax=1000,/quiet)
+
+That is, G, *always* passes the PARINFO keyword.
+
+
+The idea here is to use GG to get a fit of sorts to a spectrum so that the
+gaussian fit system variable !a_gauss is filled with viable values.  Then
+you set the !parinfo structure to what you wish and run G. 
+
+I have written several .pro's to manipulate the !parinfo structure:
+
+.compile ../tmb/g.pro          ; the modified G.PRO 
+.compile ../tmb/gfix.pro       ; FIX a Gaussian component to a specific VALUE 
+.compile ../tmb/tellgfix.pro   ; tell contents of !parinfo for !ngauss fits 
+.compile ../tmb/freegfix.pro   ; restore !parinfo to free fits to all parameters
+
+
+I have copied all these procedures to the tbania account ../idl/tmb/ directory.
+(RTR, sorry, but I had to modify all of them so you need to fetch them again.)
+
+===========================================================================
+
+Notice that the yfit = mpcurvefit( call passes a parameter called 'a'.
+This is an array that sends the intial guesses for the Gaussian parameters.
+In turn, mpcurvefit passes back, via this same array (!), the fitted 
+parameter values.  So it seems to me that we NEED to pass 'a' otherwise
+we don't get back the fit values.
+
+OK, fine, but it turns out that if one passes 'a' AND PARINFO, then
+mpcurvefit uses the 'a' values for the fit and ignores any PARINFO.VALUE
+entry.  (Makes one wonder what PARINFO.VALUE is for?)
+
+Bottom line:  
+===========
+To get a Gaussian fit to fix a parameter you need to do two things:
+
+1. Set !parinfo[n].fixed=1   where n=structure element of the fixed variable
+2. Set the *value* of the fixed parameter in current plot units.
+   This is done in the !a_gauss array since the 'a' variable passed
+   back by mpcurvefit is assigned to !a_gauss.
+
+   !a_gauss[n]=value   where n=structure element of the fixed variable
+
+===========================================================================
+Here is an example of a linefit to a single Gaussian for Loren's 
+LA103 HII region.  This spectrum has a fit stored in the HISTORY.
+(LDA has taken advantage of the COMMENT command to add to HISTORY.)
+===========================================================================
+
+TMBIDL-->rehash,/params
+
+POL    TYPE     UNITS        HA ZA REC/NS#  SOURCE
+L+R SH:PS_AVG:EPAV:JN08 CHAN K TA   -0.0 34.2  1016 LA103
+ #   HEIGHT  SIGMA    FWHM SIGMA     CENTER SIGMA
+ 1     0.05   0.00   88.13  3.57    2841.88  1.52
+
+COMMENT Fits from nsave = 1016
+
+TMBIDL-->tellgfix
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.052         0 
+  1  center_0   0     2841.880         1 
+  2   width_0   0       88.138         2 
+
+THIS COMMAND SHOWS CURRENT PARINFO THAT WILL BE PASSED TO 'G'.
+ALL FIT PARAMETERS ARE FREE. THE CURRENT VALUES OF THE !A_GAUSS
+ARRAY ARE IDENTIFIED.
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.052     0.002   2841.880     1.518     88.138     3.574   1075.907    35.125
+Center/FWHM in channels
+
+THE STORED FIT IS RECOVERED BY 'G' 
+
+TMBIDL-->!parinfo[2].fixed=1
+TMBIDL-->!a_gauss[2]=75.0
+
+TMBIDL-->tellgfix
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.052         0 
+  1  center_0   0     2841.880         1 
+  2   width_0   1       75.000         2 
+
+WE HAVE SETUP TO FIX THE LINEWIDTH TO 75.0 CHANNELS FOR THE NEXT 'G' FIT.
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.056     0.002   2841.882     1.333     75.000     0.000    915.527    29.889
+Center/FWHM in channels
+
+VOILA
+
+TMBIDL-->freegfix
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.056         0 
+  1  center_0   0     2841.882         1 
+  2   width_0   0       75.000         2 
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.052     0.002   2841.880     1.518     88.138     3.574   1075.907    35.125
+Center/FWHM in channels
+
+WE UNDO THE FIXED FIT VIA 'FREEGFIX'. NOTICE THAT EVEN THOUGH WIDTH'S STARTING
+VALUE WAS 75 CHANNELS THE FIT GOT US BACK TO THE ORIGINAL STORED FIT. 
+
+===================================================================================
+After a nice birthday meal at OLIVES in Charlestown, a fine bottle of wine, a cigar,
+and a good night's sleep TMB realized that a useful procedure was missing:
+
+gfix.pro <== FIX a Gaussian component to a specific VALUE
+
+Example:  
+
+For the same LA103 record as above, using CGETNS which changes intensities
+to mK: 
+
+TMBIDL-->gfix
+
+Current state of Gaussian fit parameters PARINFO  is:
+Idx#       ID  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0       52.153         0 
+  1  center_0   0     2842.002         1 
+  2   width_0   0       88.561         2 
+
+Syntax: gfix,fixid,value  <== fixid = Idx# in above list
+========================
+
+TMBIDL-->gfix,2,75.
+TMBIDL-->tellgfix
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0       52.153         0 
+  1  center_0   0     2842.002         1 
+  2   width_0   1       75.000         2 
+
+
+SO NOW WE HAVE ALL THE BASIC TOOLS WE NEED FOR FIXED GAUSSIAN FITS.
+THEY SHOULD ALL WORK INSIDE BATCH PROCEDURES AS WELL.
+
+
+

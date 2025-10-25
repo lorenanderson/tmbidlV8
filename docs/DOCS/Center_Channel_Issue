@@ -1,0 +1,156 @@
+Ah, the historic center channel issue.  Alas.
+
+Just because you agree with KVSS and DS9 only means that you are doing the
+same calculation.  This is not proof of veracity.  Nor do I assert that
+TMBIDL is 'right'.
+
+There are so many things to worry about here:
+
+1. What is the 'center', 'ref_channel' if the number of channels is even?
+   is it the arithmetic mean? so a xxx.5 value?  But you calculate as
+   integers?  Is it the low or high integer?
+
+2. Even if odd, is the value of the center channel referencing the
+   channel center, the left edge, the right edge? v_center def?
+
+3. What exactly is the definition of: v_refchan ?
+
+Take a look at this test on odd channels:
+TMBIDL-->nchan=101
+TMBIDL-->v_center=0.
+TMBIDL-->delta_v=1.
+TMBIDL-->v_refchan=50
+TMBIDL-->x=fltarr(nchan)
+TMBIDL-->for i=0,nchan-1 do begin x[i]=(i-v_refchan)*delta_v+v_center
+TMBIDL-->for i=0,nchan-1 do begin print,i,x[i]
+       0     -50.0000
+       1     -49.0000
+       2     -48.0000
+       3     -47.0000
+       4     -46.0000
+       5     -45.0000
+       6     -44.0000
+       7     -43.0000
+       8     -42.0000
+       9     -41.0000
+      10     -40.0000
+      11     -39.0000
+      12     -38.0000
+      13     -37.0000
+      14     -36.0000
+      15     -35.0000
+      16     -34.0000
+      17     -33.0000
+      18     -32.0000
+      19     -31.0000
+      20     -30.0000
+      21     -29.0000
+      22     -28.0000
+      23     -27.0000
+      24     -26.0000
+      25     -25.0000
+      26     -24.0000
+      27     -23.0000
+      28     -22.0000
+      29     -21.0000
+      30     -20.0000
+      31     -19.0000
+      32     -18.0000
+      33     -17.0000
+      34     -16.0000
+      35     -15.0000
+      36     -14.0000
+      37     -13.0000
+      38     -12.0000
+      39     -11.0000
+      40     -10.0000
+      41     -9.00000
+      42     -8.00000
+      43     -7.00000
+      44     -6.00000
+      45     -5.00000
+      46     -4.00000
+      47     -3.00000
+      48     -2.00000
+      49     -1.00000
+      50      0.00000
+      51      1.00000
+      52      2.00000
+      53      3.00000
+      54      4.00000
+      55      5.00000
+      56      6.00000
+      57      7.00000
+      58      8.00000
+      59      9.00000
+      60      10.0000
+      61      11.0000
+      62      12.0000
+      63      13.0000
+      64      14.0000
+      65      15.0000
+      66      16.0000
+      67      17.0000
+      68      18.0000
+      69      19.0000
+      70      20.0000
+      71      21.0000
+      72      22.0000
+      73      23.0000
+      74      24.0000
+      75      25.0000
+      76      26.0000
+      77      27.0000
+      78      28.0000
+      79      29.0000
+      80      30.0000
+      81      31.0000
+      82      32.0000
+      83      33.0000
+      84      34.0000
+      85      35.0000
+      86      36.0000
+      87      37.0000
+      88      38.0000
+      89      39.0000
+      90      40.0000
+      91      41.0000
+      92      42.0000
+      93      43.0000
+      94      44.0000
+      95      45.0000
+      96      46.0000
+      97      47.0000
+      98      48.0000
+      99      49.0000
+     100      50.0000
+
+
+So, this is the TMBIDL algorithm.  Ask yourself what the assumptions are for
+the velocity calculation.
+
+4. For even number of channels each and every system has to make a choice.
+For the GBT a 4096 channel spectrum  is given a center, ref_channel number of:
+
+TMBIDL-->print,!b[0].ref_ch  
+       2049.0000
+
+It is a choice.
+
+5. I use the same algorithm for all velocity axis calculations.  Have not had
+the chance to track down what GRS uses.
+
+6. How to really know what is going on?  Send a delta function, artificial
+signal at a frequency that is supposed to be at channel center and use the
+software to measure its position.  I have done this so many times in my
+career that I get sick just thinking about it.
+
+7. So, I have decided to live with a +/- 1 channel uncertainty and just
+stay sane.  No science I shall ever do will depend on a 1 channel accuracy.
+
+When it is needed, then just crank down the bandwith and increase the channels
+so the +/- 1 uncertainty is, in frequency space, not an issue.
+
+good question
+
+

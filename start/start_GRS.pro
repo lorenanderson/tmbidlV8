@@ -18,6 +18,9 @@ pro start_GRS,help=help
 ;       13may2013 tmb - modified for package.pro 
 ;       02jul2013 tmb - tweaked proper startup
 ;  V7.1 05aug2013 tmb - removed unnecessary @INIT_DATA_FILES 
+;  V8.0 15jun2016 tmb - hacked for NINKASI
+;       08aug2021 tmb - new NINKASI need to hack 
+;                       659 => 660 channels for 64 bit mode 
 ;
 ;-
 ;
@@ -58,7 +61,8 @@ if n_params() eq 1 then begin
               endcase
 endif
 ;
-!data_points=659 ; GRS default
+;!data_points=659 ; GRS default
+!data_points=660 ; GRS default
 ;
 !nchan=!data_points 
 ; 
@@ -78,6 +82,7 @@ package,'GRS'   ; install the GRS analysis package
 ;
 print,'============================================='
 print,'Loaded GRS package system variables and files'
+print,'    ==> August 2021 work in progress  '
 print,'============================================='
 print     
 ; tmb 02jul2013 changes here 
@@ -108,13 +113,21 @@ line           ; for spectral line  mode
 tp             ; TP mode
 clrstk         ; must clear the STACK because IDL starts arrays at 0
 ;
-fname='../data/grs/data/LVmap.dat'
+;fname='../data/grs/data/LVmap.dat'
+;fname='/mnt/drang/data/GRS/data/LVmap.dat'     ; NINKASI hack
+fname='../../../data/GRS/grs_data/grs-40.dat'
 online='ONLINE'
 attach,online,fname
-online
+;online
+fname='/mnt/drang/data/hi/igps_tmbidl/VGPS_HI.dat'
+offline='OFFLINE'
+attach,offline,fname
 ;
-nsdat='../data/nsaves/GRS/hrdsGRS.dat'
-nskey='../data/nsaves/GRS/hrdsGRS.key'
+;nsdat='../data/nsaves/GRS/hrdsGRS.dat'
+;nskey='../data/nsaves/GRS/hrdsGRS.key'
+; NINKASI hacks 
+nsdat='/mnt/drang/data/GRS/nsaves/GRSanalysis.dat'
+nskey='/mnt/drang/data/GRS/nsaves/GRSanalysis.key'
 nsave='NSAVE'
 attach,nsave,nsdat,nskey
 ;
@@ -122,7 +135,8 @@ attach,nsave,nsdat,nskey
 ;
 nson           ; write protect the nsave file
 ;
-files          ; show which files are being used 
+files                           ; show which files are being used
+offline
 ;
 ;initgrs <== this for HRDS/CO analysis execute on command line 
 ;

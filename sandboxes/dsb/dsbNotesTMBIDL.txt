@@ -1,0 +1,385 @@
+
+==============================================
+RECONCILIATION OF DSB .PRO'S WITH V7.0	 
+   TMB 15 May 2013 
+==============================================
+
+Goal is to set a single functionality for 
+every vanilla TMBIDL utility procedure. 
+This is tmb's first pass through dsb's
+procedures in ../v7.0/merge7.0/dsbPRO/
+
+Copied COMPILE.DSB to 00MERGE and used this list to check 
+.pro's to merge.
+
+"updated to v7.0" means to add help and !debug
+"integrated"      means that .pro will be compiled at startup 
+"deleted"         means that .pro deleted from ../dsbPRO/
+                       (and perhaps elsewhere as appropriate)
+=============================================================
+PRO_NAME       ACTION                                        
+=============================================================
+=============================================================
+jdate.pro      identical to tmb sandbox
+               updated to v7.0 integrated deleted
+               written originally to filter because              
+               of SDFITS keyword changes
+               [dsb: ok]	       
+=============================================================
+is_jd_ok.pro   identical to tmb sandbox 
+               updated to v7.0 integrated deleted    
+               [dsb: ok]
+=============================================================
+sd_to_gbt.pro  identical to v7.0 deleted
+               [dsb: ok]
+=============================================================
+sd2Cgbt.pro    identical to v7.0 deleted 
+               [dsb: ok]
+=============================================================
+velo.pro       identical to v7.0 deleted
+               [dsb: ok]
+=============================================================
+setx.pro       identical to v7.0 deleted
+               [dsb: ok]
+=============================================================
+zero.pro       tmb sandbox has improved version
+               updated to v7.0 integrated deleted   
+               [dsb: ok]
+=============================================================
+printon.pro    v7.0 is much improved version of this code
+               which is that in tmb sandbox
+               updated to v7.0 integrated deleted
+               [dsb: ok]               
+=============================================================
+printoff.pro   v7.0 is *much* improved over this tmb sandbox
+               it has cgfixps.pro that flips .ps files
+               updated to v7.0 integrated deleted 
+               [dsb: ok]              
+=============================================================
+nscat.pro      rtr code to list NSAVE info tmb cleaned up
+               updated to v7.0 integrated deleted   
+               [dsb: ok]            
+=============================================================
+ns_size.pro    identical to v7.0 deleted 
+               [dsb: ok]
+=============================================================
+make_nsave.pro added dsb's LNS/CNS tweaks for file name
+               uses !online to force .LNS else .CNS
+               updated to v7.0 integrated deleted  
+               [dsb: does not work for continuum.  If in 
+                offline mode then the files created should 
+                have CNS instead of LNS but they do not.]
+=============================================================
+attach.pro     added dsb's LNS/CNS tweaks 
+               added tvw's ns_size fix 
+               updated to v7.0 integrated deleted 
+               [dsb: ok]              
+=============================================================
+Lmake.pro      identical to v7.0 deleted
+               [dsb: ok]
+=============================================================
+Cmake.pro      v7.0 more recent relplacement with full Spider
+               updated to v7.0 integrated deleted    
+               [dsb: ok]          
+=============================================================
+gname.pro      v7.0 version is update so replaces dsb version
+               updated to v7.0 integrated deleted      
+               [dsb: ok]
+=============================================================
+nameg.pro      identical to tvw sandbox version 
+               updated to v7.0 integrated deleted 
+               [dsb: ok]              
+=============================================================
+mask.pro       v7.0 (tvw) and dsb versions slightly different
+               tmb merged the code
+               updated to v7.0 integrated deleted  
+               [dsb: ok based on bb, gg, etc.]             
+=============================================================
+mpfit2dfun     these Markwardt routines explicitly compiled
+mpfit2dpeak    by dsb.  tmb assumes they are unmodified from
+mpfitexpr.pro  Markwardt. v7.0 integrated 
+               [dsb: never modified; not tested]
+=============================================================
+tag.pro        dsb version outdated
+               updated to v7.0 integrated deleted   
+               [dsb: ok]            
+=============================================================
+arrow.pro      only exists in tvw sandbox and its origin is
+               obscure.  replacing it in v7.0 with Fanning
+               cgarrow.pro from coyote package
+               [dsb: never modified; not tested]
+=============================================================
+fixfreq.pro    identical to tmb sandbox  3He package?
+               updated to v7.0 integrated deleted
+               [dsb: never modified; not tested]           
+=============================================================
+fixID.pro      identical to tmb sandbox 3He package?
+               updated to v7.0 integrated deleted   
+               [dsb: never modified; not tested]            
+=============================================================
+rydberg.pro    identical to tmb sandbox he got it from dsb
+               really needs to be rewritten as a 'case' stmt
+               updated to v7.0 integrated deleted  
+               this is a function !   
+               help=rydberg(/help) gives help     
+               [dsb: ok based on rrlFlag.pro working]     
+=============================================================
+rxidrec.pro    identical to v7.0 deleted
+               [dsb: ok based on flags.pro working]
+=============================================================
+rrlFLag.pro    identical to tmb sandbox deleted
+               updated to v7.0 integrated deleted  
+               [dsb: ok]             
+=============================================================
+gaussModelNoise.pro function to model single Gaussian + noise
+               dsb code added to v7.0 
+               help=gaussmodelnoise(/help) gives help  
+               [dsb: ok]        
+=============================================================
+voigt_fit.pro  single Voigt function fit to line profile 
+               dsb found this somewhere. needed to fix array
+               index issue  
+          help=voigt_fit(/help) gives help   
+==> funct_fit.pro issue remains <==       
+NOT ADDEDED TO V7.0 AS IT DOES NOT WORK AS YET
+               [dsb: agreed; not tested]
+=============================================================
+setconfig.pro  identical to v7.0 deleted
+               updated to v7.0 integrated deleted               
+               [dsb: ok]
+=============================================================
+setwin.pro     identical to v7.0 deleted
+               updated to v7.0 integrated deleted  
+               [dsb: not sure how to test]             
+=============================================================
+flags.pro      identical to v7.0 deleted
+               updated to v7.0 integrated deleted  
+               [dsb: ok]
+=============================================================
+acs_flags.pro  identical to v7.0 deleted
+               updated to v7.0 integrated deleted  
+               [dsb: ok based on flags working.]
+=============================================================
+archive_140.pro identical to ../unipops/ .pro not used here
+                deleted
+                [dsb: not tested]
+=============================================================
+printRfreq.pro tmb sandbox version is update to dsb so it
+               goes into v7.0 after update 
+               [dsb: ok]
+=============================================================
+tcj.pro        accepted dsb change from freey to freexy
+               updated to v7.0 integrated deleted               
+               [dsb: ok]
+=============================================================
+tcjavg.pro     one difference between dsb and v7.0:
+               dsb  nslog,!lastns-18, !lastns at end
+               v7.0 nslog,!lastns-17, !lastns
+           ==> keeping v7.0 version
+               updated to v7.0 integrated deleted               
+               [dsb: ok]
+=============================================================
+pcircle.pro    exists in: v7.0/pro/ GRS/pro/ sandboxes/tmb/ 
+               tmb reconciled them and integraed into v7.0
+               removed it from GRS package but DID NOT TEST
+               compiled gave help no further testing
+               [dsb: never used; not tested]
+=============================================================
+he4Area.pro    dsb only .pro
+               tmb modified and enhanced for v7.0 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+he4Fit.pro     dsb only .pro 
+               tmb modified and enhanced for v7.0 
+               compiled gave help no further testing
+               [dsb: "he4fit, rec" does not work; it returns 
+                help info.  Version in my sandbox is ok]
+=============================================================
+???shiftAve.pro   dsb only .pro  more elaborate than rtr's
+               candidate for 3-He package
+               tmb updated to v7.0 
+               compiled gave help no further testing
+               [dsb: version in sandbox ok]
+=============================================================
+???shiftPlot.pro  dsb only .pro  more elaborate than rtr's
+               candidate for 3-He package
+               tmb updated to v7.0 
+               compiled gave help no further testing
+               [dsb: version in sandbox ok]
+=============================================================
+shift_spec.pro rtr only .pro
+               tmb updated to v7.0 
+               compiled gave help no further testing
+               [dsb: never used; not tested]
+=============================================================
+sky_align.pro  dsb apparently from rtr  
+               needs shift_spect.pro from rtr sandbox
+               tmb updated to v7.0 
+               compiled gave help no further testing
+               [dsb: never used; not tested]
+=============================================================
+readFitsGBT.pro dsb only .pro
+                tmb updated to v7.0 
+                compiled gave help no further testing
+                [dsb: ok]
+=============================================================
+gg.pro         dsb and v7.0 identical 
+               tmb adopted dsb version in v6.0 june 2009
+               tmb sandbox added /noinfo and /resid 
+                "     "      "   GRS capability
+               rtr sandbox outdated
+               tvw sandbox has bug fix that was added
+               tmb added keyword /gdata
+           ==> basic functionality remains the same 
+           ==> should be backwards compatible
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+g.pro          minor difference between dsb and v7.0 
+               rtr sandbox obsolete tmb sandbox same as v7.0
+               tmb merged the code 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+accum.pro      reconciled dsb (lda !wtd trap) and v7.0
+               tmb added !verbose complaint if Tsys or Tintg
+               are insane
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+ave.pro        dsb .pro have lda trap to avoid zero divides
+               tmb merged the code 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+???viewCont.pro dsb only 
+                [dsb: we should discuss this pro; not tested]
+=============================================================
+???cmapvgps.pro no v7.0 version--isn't this in VGPS package?
+                dsbPRO uses .eps not .ps as in tvw sandbox
+                tmb sandbox early form of tvw so deleted
+                [dsb: we should discuss this pro;
+                 I hardwired path and added eps.  We need
+                 do decide what we want here.  Not tested]
+=============================================================
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+=============================================================
+
+CODE BELOW HERE IS SUBSTANTIALLY DIFFERENT FROM V7.0 AND 
+GENERALLY INVOKES NON V6.1 FUNCTIONALITY OF OTHER .PRO'S
+
+=============================================================
+nrset.pro      dsb modified version has superior capability
+               compared with v7.0   tmb crafted new code to
+               ensure backwards compatibility. this took 
+               over an hour as he had to rewrite as case
+               statement for maximum clarity.
+               seems to work 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+bb.pro         dsb version adds keyword 'noNrset' to disable
+               automatic nrset.  v7.0 does not invoke nrset
+               but rather assumes NREGIONs already are set
+               this is also done by v7.0 bbb.pro so tmb 
+               adopts dsb version and cleans up dsb bb.pro
+               code as well as v7.0 bbb.pro 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+bbb.pro        improved v7.0 code 
+               compiled gave help no further testing
+               [dsb: ok; how is this different than b.pro?]
+=============================================================
+b.pro          dsb version has display keyword added
+               tmb added this to v7.0 code 
+               compiled gave help no further testing
+               [dsb: ok]
+=============================================================
+
+=============================================================
+=============================================================
+CODE BELOW HERE YET TO BE DONE AND/OR TESTED IN ANY WAY 
+=============================================================
+=============================================================
+
+lpc.pro        dsb code is substantial upgrade in capability
+               compared with v7.0 so it replaces it
+               dsb version is downward compatible with v7.0
+               functionality (this should be checked!)
+               updated to v7.0 integrated deleted               
+
+               uses new bb and nrset
+               [dsb: ok]
+=============================================================
+dotcj.pro      dsb modified to use with his bb.pro
+               [dsb: we should discuss this pro; not tested]
+=============================================================
+bam.pro        dsb very different from v7.0
+                   add parms cal and exclude awkward code
+               tmb sandbox has keywords /cal and /auto
+                           partly is cleaned up dsb code
+               dsb sandbox has earlier version of dsbPRO/
+               rtr sandbox has variant and works in xxf 
+                           space for freq. excision
+
+  ==> dsb your calibrate code violates the modular principle  
+      of TMBIDL.  stuff like this should be a stand-alone
+      .pro that is invoked, if needed, by bam.pro 
+               [dsb: we should discuss this pro; not tested]
+=============================================================
+wham.pro       dsbPRO is major rewrite of v7.0 starting
+               with changing  parameters into keywords
+               tmb sandbox much closer to dsbPRO but is case
+                   of classic divergence 
+               dsb sandbox is earlier version of dsbPRO
+               rtr sandbox has option to combine pols in avg
+
+==>  classic divergence can of worms. 
+               [dsb: we should discuss this pro; not tested]
+=============================================================
+
+=============================================================
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+=============================================================
+MEGE of ../merge7.0/tvwPRO/
+=============================================================
+=============================================================
+zero.pro       tvw bug fix added to v7.0
+               compiled gave help no further testing
+=============================================================
+xx.pro         tvw added charsize keyword
+               compiled gave help no further testing
+=============================================================
+sx.pro         tvw code identical to tmb sandbox for HRDS
+               tmb updated to v7.0 
+               compiled gave help no further testing
+=============================================================
+scaley.pro     tvw code identical to tmb sandbox for HRDS
+               tmb updated to v7.0 
+               compiled gave help no further testing
+=============================================================
+show.pro 
+=============================================================
+setrange.pro
+=============================================================
+ns_size.pro
+=============================================================
+mask.pro
+=============================================================
+gname.pro
+=============================================================
+gsub.pro
+=============================================================
+gg.pro
+=============================================================
+gcomp.pro
+=============================================================
+flag.pro
+=============================================================
+attach.pro
+=============================================================
+nrchantovel.pro 
+=============================================================
+

@@ -1,0 +1,183 @@
+
+Improved PostScript Plot handling for TMBIDL
+--------------------------------------------
+
+Based on previous efforts of Carl Heiles, Tim Robishaw, and Loren Anderson
+I have improved the TMBIDL PostScript handling.  Now one can get very nice
+looking .eps or .ps plots quite efficiently.  
+
+There are now PS defaults for the IDL plot parameters that give nice looking
+plots.  You can, however, override these explicitly by either passing 
+different parameter values in the psopen statement or when invoking 'plot'. 
+For standard TMBIDL X display LINE and CONTinuum PS plots, however, using
+the new versions of 'printon' and 'printoff' give unmutable, standard
+choices for PS graphics. 
+
+There are four new TMBIDL GLOBALS system variables:
+
+defsysv,'!p_old', replicate(!p, 1)             ;  PLOT parameters
+defsysv,'!x_old', replicate(!x, 1)             ;  PLOT parameters
+defsysv,'!y_old', replicate(!y, 1)             ;  PLOT parameters
+defsysv,'!z_old', replicate(!z, 1)             ;  PLOT parameters
+
+These variables hold the Plot parameter values so that you can restore them easily.
+This makes it trivial to switch back and forth between a .ps file output and
+the X window of TMBIDL, making the iterations typically needed to refine a plot
+easy to do.
+
+===================================================================
+ TMBIDL X display and PS output for standard procedures
+===================================================================
+
+You can now easily get nice looking color or BW PostScript plots from most of the
+standard TMBIDL commands. I have chosen lots of defaults and we keep track of the 
+plot info in 4 new system variable structures: !p_old, !x_old, !y_old, and !z_old 
+which then allows us to seamlessly switch back and forth between PS and X plots.  
+I have rewritten 'printon' and 'printoff' so that they invoke 'psopen' and 'psclose'
+that I discussed previously.  IF YOU EXPLICITLY PASS PLOT GRAPHICS KEYWORD VALUES IN 
+YOUR PROCEDURES TO, SAY, 'PLOT' COMMANDS, THEN THESE VALUES OVER RIDE THE DEFAULTS.
+
+I have modified existing .pro's to work with color (CLR) and black&white (BW) 
+plots in both X and PS.  N.B. There are *lots* of things to tweak, so there 
+undoubtedly are some flaws remaining, but this is a good first whack.  I have
+tweaked: psopen, psclose, plthdr, printhdr, pltChdr, show, reshow, g, gg, pltg, 
+srcvl, bmark, flag, hline, and zline.
+
+==> I modified 'flag' and 'hline' with keywords that suppress writing the 
+value on the plot.  These lines now stay inside the bounding box of the graph.
+
+See some cookbook examples below: 
+
+Starting point is having an HRDS (or any) spectrum in the !b[0] structure.  
+Here I also used the rehash,/reset command to get stored nregion, baseline, 
+and gaussian fit information.
+
+Without explicitly passing a file_name, then  'printon' creates a figure at:  
+~/tmbidl/figures/tmbidl.eps   I just move these to new names in Unix, but you
+can pass a specific name if you chose. 
+
+
+1. tmbidl_CLR.eps -- HRDS color PS plot 
+
+clr   <= toggles boolean !clr=1 ON for a color plot
+printon
+show
+zline
+hhh
+g
+printoff
+
+2. tmbidl_CLR_NHD.eps -- HRDS color PS plot without the header
+
+hdroff <= toggles boolean !plthdr=0 OFF to suppress the header
+flagon <= toggles boolean !flag=0  OFF to suppress the source name annotation
+printon
+show
+zline
+hhh
+printoff
+
+3. tmbidl_BW.eps -- HRDS black & white plot with gaussian fit and baseline 
+
+bw       <= toggle !clr=0 OFF for BW plot
+hdron    <= toggle !plthdr=1 ON for header
+flagon   <= toggle !flag=1 ON for source name and velocity annotation
+printon
+show
+zline
+hhh
+g
+plotoff
+
+4. tmbidl_BW_NHD.eps -- As above but with no header 
+
+hdroff
+printon
+show
+zline
+hhh
+printoff
+
+................................
+TMBIDL's defaults at startup are:
+................................
+CLR
+HDRON
+FLAGOFF
+
+===================================================================
+Procedure Example:  
+Suppose you are making an L-V map for, say, an ApJLetter.
+Define the .pro map.pro
+===================================================================
+pro map,ps=ps,fname=fname <==== ps is switch which, if on, 
+                                produces .ps or .eps file
+;                               fname is the full name of this output file
+on_error,2                 e.g. fname='/idl/tmbidl/figures/this_map' 
+compile_opt idl2                (.ps or .eps not needed, code will supply)
+@CT_IN
+;
+if ~Keyword_Set(ps) then ps=0
+if ~Keyword_Set(fname) then fname='/idl/tmbidl/figures/PSfig'
+;
+xlab='LSR Velocity'+'(km s!U-1!N)'
+ylab='Galactic Longitude (deg)'
+xsize=8. & ysize=10.             <=== physical size of the .ps or .eps plot
+;
+if ps ne 0 then $            <=== if ps switch is on the output to PS
+;
+psopen,fname,xsize=xsize,ysize=ysize,/encap,/inch,/color
+
+psopen executes  !p_old=!p  to save TMBIDL X plot parameters
+                 !x_old=!x !y_old=!y !z_old=!z                
+
+code here to generate the plot 
+
+end of .pro
+
+flush:
+!p.multi=0
+;
+@CT_OUT
+if ps ne 0 then psclose
+;
+return
+end
+===================================================================
+
+So you can write a procedure to make a TMBIDL plot of any sort this 
+way with the capability of instantly turning it into a PS file.
+
+
+map   <==  writes to X screen.  debug the plot
+
+map,/ps,fname=fname  <==  write PS file and return to X 
+
+ANY .pro can be easility modified to do this:
+
+xx,ps=ps,fname=fname
+....
+if ~Keyword_Set(ps) then ps=0
+if ~Keyword_Set(fname) then fname='/idl/tmbidl/figures/PSfig'
+...
+xlab='LSR Velocity'+'(km s!U-1!N)'    <=== plot labels and physical size
+ylab='Galactic Longitude (deg)'
+xsize=8. & ysize=10.
+...
+
+if ps ne 0 then $
+psopen,fname,xsize=xsize,ysize=ysize,/encap,/inch,/color
+
+==> this saves !p, !x. , !y. , and !z.  values, sets output file name, 
+fname, file size, .eps, x,y units inches, 8 bit color.  
+See PRINTON.pro and PSOPEN.pro for details.
+
+PRINTON/PSOPEN defaults: 8.5x11 in portrait  units are in cm  .ps  8 bits
+The above command overrides defaults to units in inches and .eps
+
+....... IDL code
+
+if ps ne 0 then psclose    <=== restores !p values appropriate for TMBIDL X window
+;
+return
+end

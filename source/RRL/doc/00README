@@ -1,0 +1,132 @@
+
+VEGAS configuration 6 RRL line stacking code written by DSB July 2016:
+
+On 07/22/2016 06:25 PM, Dana Balser wrote:
+
+Okay, I think I have this working now.  At least I think so.  Got the
+fucking sign of the Doppler correction backwards.  Would have thought
+the double vision would have helped.  
+
+Some figures: 
+1. All 22 stacked RRLs overlayed for xx pol.  >
+2. <22 RRLs> for xx pol.  >
+3. All 22 RRLs (not interpolated) for xx pol overlayed using velo.  
+
+Some PROs: 
+4. def_xaxis.pro 
+5. interprrl_rvsys.pro 
+6. processrrl_rvsys.pro 
+7. makelinelist.pro (from lda)
+
+
+
+
+
+
+
+Loren, I had a look at your code.  You are calculating the Doppler
+shift using the lsr velocity, but I think you want to use the total
+radial velocity.  I ended up doing something similar yesterday even
+though it did not make sense to me.
+
+Notice that now the H RRL is at channel 2500 (which is what I
+specified in interprrl_rvsys.pro).  Also, when using velo on the daily
+averages that tmb provided I now get about the correct velocity (-40.9
+km/s). Below are the Gaussian fits of all 22 RRLs.  Notice there is a
+small trend with RRL.  Not sure if there is still an issue but it may
+be hard to tell from the data since the beam size is changing and we
+are sampling different gas.  The line width changes slightly as well.
+Hard to interpret the intensity since these are not calibrated.
+
+dsb
+
+====================================
+
+H117a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.846     0.039    -41.349     0.115     29.557     0.272   0.000     0.000
+
+H116a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.134     0.031    -41.524     0.108     29.864     0.255   0.000     0.000
+
+H115a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.209     0.031    -41.537     0.105     29.390     0.247   0.000     0.000
+
+H114a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.431     0.022    -41.693     0.092     29.343     0.218   0.000     0.000
+
+H112a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.538     0.020    -41.079     0.082     29.726     0.193   0.000     0.000
+
+H111a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.850     0.021    -41.386     0.078     29.405     0.183   0.000     0.000
+
+H110a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.816     0.020    -40.676     0.077     29.312     0.182   0.000     0.000
+
+H109a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.017     0.020    -41.239     0.069     29.009     0.163   0.000     0.000
+
+H108a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.860     0.020    -41.002     0.071     27.705     0.168   0.000     0.000
+
+H107a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.710     0.021    -40.972     0.062     28.763     0.146   0.000     0.000
+
+H106a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       3.739     0.016    -40.776     0.062     28.815     0.146   0.000     0.000
+
+H105a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.413     0.018    -40.771     0.060     29.215     0.141   0.000     0.000
+
+H104a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.543     0.018    -40.686     0.055     28.571     0.130   0.000     0.000
+
+H103a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.756     0.018    -40.831     0.052     28.608     0.123   0.000     0.000
+
+H102a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       5.206     0.019    -40.711     0.051     28.384     0.119   0.000     0.000
+
+H101a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       5.437     0.019    -40.618     0.048     28.509     0.114   0.000     0.000
+
+H100a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.317     0.014    -40.499     0.044     28.140     0.104   0.000     0.000
+
+H99a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.699     0.016    -40.447     0.046     27.769     0.109   0.000     0.000
+
+H98a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.828     0.016    -40.105     0.047     28.004     0.110   0.000     0.000
+
+H97a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       5.650     0.017    -40.316     0.043     28.078     0.100   0.000     0.000
+
+H96a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       4.993     0.015    -40.428     0.040     28.005     0.095   0.000     0.000
+
+H95a
+G#       Height ± sigma    Center ± sigma      FWHM ± sigma  ==> kHz       km/sec
+  1       6.041     0.025    -40.382     0.057     27.954     0.135   0.000     0.000
+

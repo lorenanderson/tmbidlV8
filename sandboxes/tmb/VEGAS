@@ -1,0 +1,13 @@
+;
+; 24Oct2022  VEGAS batch file to analyze GDIGS WIM directions
+;            forced to figure out LDAs hacks
+;
+;
+.compile /mnt/drang/idl/tmbidlV8/sandboxes/tmb/autorfi.pro
+.compile /mnt/drang/idl/tmbidlV8/sandboxes/tmb/bam.pro
+.compile /mnt/drang/idl/tmbidlV8/sandboxes/tmb/wham.pro
+
+;.compile /mnt/drang/idl/tmbidlV8/sandboxes/tmb/
+;.compile /mnt/drang/idl/tmbidlV8/sandboxes/tmb/ 
+;
+;

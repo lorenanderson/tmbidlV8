@@ -1,0 +1,22 @@
+*** Cmake.pro:     !b[0]=!rec      ; initialize the record
+***condar.pro:          !b[0]=!rec          ; initialize buffer 0
+***continfo.pro:          !b[0]=!rec          ; initialize buffer 0 
+kondar:out=!rec
+***make_Cdata.pro:          !b[0]=!rec          ; initialize buffer 0 
+xxxoffline.pro:rec=!rec
+xxxonline.pro:rec=!rec
+putavns.pro:!rec=!b[0]
+putavns.pro:nsave[!nsave]=!rec     ; copy buffer 0 to nsave = !nsave
+putns.pro:nsave = assoc(!nsunit,!rec)    ;  !rec is one {gbt_data} structure for the pattern
+putns.pro:!rec=!b[0]
+putns.pro:nsave[!nsave]=!rec     ; copy buffer 0 to nsave = !nsave
+rec_info.pro:              record = assoc(!onunit,!rec)    ; !rec is the {tmbidl_data} structure 
+rec_info.pro:              record = assoc(!offunit,!rec)
+rec_info.pro:!rec=record[rec]
+selectns.pro:nsave = assoc(!nsunit,!rec)       ; !rec is one {gbt_data} structure for the pattern
+selectns.pro:    !rec=nsave[i]   
+select.pro:              record = assoc(!onunit,!rec)    ; !rec is the {gbt_data} structure 
+select.pro:              record = assoc(!offunit,!rec)
+select.pro:    !rec=record[i]   
+***updateC.pro:     !b[0]=!rec      ; initialize the record
+***update.pro:out=!rec  ;  convert SDFITS format to {tmbidl_data_v5.1} format

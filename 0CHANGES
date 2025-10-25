@@ -1,0 +1,44 @@
+============================================================
+    TMBIDL V8 Construction    tmb & tvw  July 2015
+============================================================
+
+==>  ../source/pro/  protocol to eliminate old 'v7.1' directory style
+
+==>  concept of sanity check mode. 
+
+Following .pro's brought over from GB installation after June 2015 team retreat:
+
+../tmbidl_v8/sandboxes/tmb/x.pro gvegas.pro vegas.pro vegasLook.pro
+
+../tmbidl_v8/pro/read_table.pro 
+
+2016
+
+rxidrecVEGAS.pro
+rrls.catalog
+
+=============================================================================
+
+2019 tmb 3He PNe analysis tinkering...
+
+=> Fixed both selectns.pro and nscat.pro which had bug with !nsave_max-1 issue.
+
+=> Wrote fwhm.pro to generate fwhm Gaussian fit errors in
+km/s. Relearned that we use Fsky to do this and not Frest.....  The .pro
+has keyword to switch between both...
+
+=> Modified g.pro and gg.pro to output fwhm errors in km/s 
+
+==============================================================================
+Oct 2022 TMB changes
+==============================================================================
+
+Incorporating LDA's code tweaked for C band VEGAS DIGS project
+
+=> moved makelinelist.pro from lda sandbox to ../source/pro/ 
+   this is an enhanced version of original
+
+=> moved wham.pro from lda sandbox to ../source/pro/
+
+=> moved linelist.pro from ldasandbox to ../source/pro/
+

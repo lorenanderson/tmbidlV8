@@ -1,0 +1,150 @@
+=============================================
+V5.0  MODIFICATIONS AND BUGS    tmb July 2007
+=============================================
+
+1. select.pro vs selectns.pro
+
+   fixed a bug in selectns for trimming string.
+   select.pro  cannot have same fix as ON and OFF strings are buried inside
+   a longer SDFITS string.
+
+   need a more elegant version of select.pro
+   
+;   !typ  is the search over line_type
+;    typ  is the line_type this record
+    typ=strtrim(string(!rec.scan_type),2)
+    on='ON'
+    off='OFF'
+;
+    if (strmatch(on, !typ) eq 1) or (strmatch(off,!typ) eq 1)    $
+       then typ=strmid(typ,13,strlen(!typ))                      $
+       else typ=strmid(typ, 0,strlen(!typ))
+
+2.  dcsub.pro modified to work on any subset of the data:  
+    dcsub,start,stop    dcsub   ==> defaults to inner 90% of data
+    ================    dcsub,k ==> defaults to !x.range 'k' is any number
+                        dcsub,start,stop  ==> uses start,stop in channels
+
+3.  need to put get_clr,clr      ; determine CLR or BW plot
+
+    back into the gg.pro routine.   this is a misnamed routine that
+    deals with color/BW.  it does NOT fetch 'clr' but rather pass it!
+ ==> REPLACED  and compiled but not yet tested
+ 
+4.  restored rtr's bug fix to bmark.pro
+
+5. removed rtr's bad fix to velocity axis and replaced it with sideband
+   filter which should fix things
+
+6. avgstk,1  gives error if messaging has not been initiated.....
+   both data_edited and data_tossed modified to fix.  FILES changed
+   so it gives MESSAGE file name as well.
+
+7. bmark, nrset, mrset changed to and improved upon v4.0 which fixed
+   bug.  !xx[nchan] construct should make these things work for any
+   x-axis definition.
+
+8. changed 'putns' so that it converts from LCP/RCP to LL/RR
+
+9. modified 'lmarker' to handle Feb04 H92alpha tuning.  looks for ID 'H92'
+
+10. modified 'files' and 'attach' to handle MESSAGE and ARCHIVE files
+
+11. modified UNIPOPS ARCHIVE.PRO name to archive_140.pro in order to 
+    have 'archive' be part of the standard V5.0 release.
+    but, alas, this was not necessary
+
+12. Beginning, as per (8.) to migrate from LCP/RCP to LL/RR nomenclature.
+    As LCP/RCP is buried in many routines this is likely to be buggy 
+    for a while. 
+
+13, Modified COMMENT to deal with interaction with HISTORY.  But both
+    HISTORY and REHASH also need to be modified so the !b[0].history
+    can begin with either a COMMENT or a HISTORY record and also
+    end with either.  This is going to be a bit complex and TMB is
+    not up for this as yet
+
+14. old ../v4.0/freechan.pro routine is not needed since 'freex' does
+    the same thing.  There is also the routine ../v4.0/freeGRS.pro
+
+15. ../v4.0/gauss_comps.pro is an unfinished procedure that takes
+    gaussian component fits in x-axis values and returns them in
+    other axis values.... 
+
+16. ARRGH I have really, really been stupid all day.  Long integers
+
+    are I*4, 32 bits, 4 BYTES....
+    31 July 2007:  spent most of the day rediscovering 4 bytes which
+                   stem from old error switching to 0L 8 bytes for 
+                   !data_points
+
+ arghh.  GRS uses 4 bytes of !data_points and 552 byte history
+         3He data has 8 bytes    "             " 
+         but it really doesn't.  IDL knew that long is 4 bytes all along
+
+17. Have now separated header from data al la ../v4.0/init_bozo_data.pro
+;
+so code in, say, start_CUSTOM.pro looks like:
+
+---------------------------------------------------------------------------
+!data_points=4096  ; 3-Helium default
+!nchan=!data_points 
+;
+@tmbidl_header_v5.0    ; define {tmbidl_header} with tweaked header info
+;Now that we know !data_points define the complete data structure
+tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
+@GLOBALS.V5.0  
+
+---------------------------------------------------------------------------
+
+With the above approach we need to know !data_points somehow.
+So {tmbidl_data} can now be a variety of things, including different
+headers if we want to go that scary route.  
+
+
+18. Modified all the line ID flagging procedues, e.g. he3, h91, etc.,
+    to work for any x-axis definition, not just channels.  The code is:
+......................................................................
+; get x data range  -- automatically flip for freq axis
+;
+xmin=min(!x.crange,max=xmax)
+;
+for i=0,n_elements(xchan)-1 do begin
+    if !xx[xchan[i]] gt xmin and !xx[xchan[i]] lt xmax then $
+       flg_id,!xx[xchan[i]],textoidl(label[i]),color[i]
+endfor
+......................................................................
+
+This code shows you how to write x-axis independent code: !xx is 
+defined by 'def_xaxis' so !xx[channel_number] is the current x-axis
+value at that channel number.  The xmin,max code makes sure you have
+right min,max values.  For the 3He experiment sideband mix the freq
+axis goes backwards so in the !x.crange array min>max
+
+19. Fixed a lot of bugs in the CONTinuum code that dsb found.  Changed
+    polarization ID to LL and RR from LCP and RCP.  Fixed bug wherein the
+    baseline subtraction was done to the entire !b[0].data array rather
+    the of just where the continuum data are.  This screwed up the x-axis
+    definition. Now using !nchan to deal with this.  I cannot recall what
+    else !nchan is used for..  It is set and reset by the LINE and CONT
+    procedures now....
+
+20. Discovered bug in setting up the tmbidl_data array:  need to to define
+    {tmbidl_header_v5.0} with !data_points explicitly
+
+    NOPE!  {} structure definitions NEVER contain VALUES, only variable
+    types.  !data_points is not the same as fltarr(!data_points) !!!
+    tmb is a real dummy
+
+    need to deal with this via the def_xaxis.pro code
+
+    change:  num_pts=!b[0].data_points
+    to:      num_pts=n_elements(!b[0].data)
+
+    this did the trick.
+
+21. Making minor modifications to lots of ../GRS/ code in order to make
+    it all work within V5.0.  Using the goal of calculating the GRS
+    (l,v) map averaged over b is the driver for this process.
+
+22. Increased size of !aaccum array to 10240 up from 2000

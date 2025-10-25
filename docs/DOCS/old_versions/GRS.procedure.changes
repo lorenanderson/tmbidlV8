@@ -1,0 +1,10 @@
+The follow V5.0 procedures were modified for GRS compatibility:
+
+show
+reshow
+
+the changes that were made were in the handling of colors:  @def_colors
+
+these changes clobbered v5.0.  the CT is at issue.  changed them back
+to the original ....  need to fix the CT issues between Loren's GUI and
+v5.0. send email to LA on 2 Jul 07 vis a vis this issue.

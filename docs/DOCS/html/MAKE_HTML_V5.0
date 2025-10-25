@@ -1,0 +1,18 @@
+;
+;  script to make the .html documentation files for TMBIDL V5.0
+;                                                                July 2007
+;
+;  read INSTALL_V3.1 for directions on how to modify these
+;  procedures for your local installation
+;
+;  
+; Following creates two .html files for help
+; run them in this order
+;
+.compile ../v5.0/DOCS/mk_html_libs_v5_0.pro
+.compile ../v5.0/DOCS/create_libs_v5_0.pro
+create_libs_v5_0
+.compile ../v5.0/DOCS/mk_html_v5_0.pro
+.compile ../v5.0/DOCS/create_v5_0.pro
+create_v5_0
+;

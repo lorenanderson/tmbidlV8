@@ -37,7 +37,8 @@ START
 ;  Each subpackage then has its own special initialization of TMBIDL commands
 ;
 ;----------------------------------------------------------------------------
-;
+; got a local/global scope issue. this file gets clobbered by user start_ ... !
+;  or does it? 
 @../data/INIT_DATA_FILES
 ;
 ; Batch script defining short names for FITS and TMBIDL data files

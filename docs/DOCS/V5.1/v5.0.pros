@@ -1,0 +1,49 @@
+These files currently not part of v5.0 but in the directory
+--------------------------------------------------------------------------------
+init_bozo_data.pro
+getpl.pro        study of the 3He pseudo line
+heget.pro
+
+These files need to be improved
+--------------------------------------------------------------------------------
+**lmarker.pro  fixed missing case else
+**mkns.pro     modified so DCoffset made based on current x-axis display
+
+=================  files below this need @CT_IN  @CT_OUT mod ========================
+**a91.pro*
+**a92.pro*
+**annotate.pro*
+**aoa91.pro*
+**aob115.pro*
+**aog132.pro*
+**aohe3.pro*
+
+**b115.pro*
+**b116.pro*
+**boxcar.pro
+
+**ccc.pro*
+**comparens.pro*
+
+**flag.pro*
+**flg_id.pro*
+
+**g131.pro*
+**g132.pro*
+**gauss.pro*
+
+**h115.pro*
+**h91.pro*
+**h92.pro*
+**he3.pro*
+**hepp.pro*
+**hline.pro*
+
+**nrfi.pro*
+
+**radiom.pro*
+**rfi.pro*
+
+**srcvl.pro*
+
+**zline.pro*

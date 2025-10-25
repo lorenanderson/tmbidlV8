@@ -1,0 +1,106 @@
+============================================================================
+V5.0 TMBIDL COLORS   initialized in STARTUP.IDL.V5.0 via @INIT.COLORS.V5.0
+============================================================================
+The method of dealing with plot colors has been made much cleaner in V5.0
+The modification allows one to be certain that one is using the proper
+color table and that the CT can be used and redefined by any routine.
+
+setcolors, /system_variables
+
+makes the color names !colorname system variables:
+!black !red !orange !green !forest !yellow !cyan !blue  !magenta !purple !gray !white 
+
+and assigns to these variables an INDEX NUMBER in the COLOR TABLE.  So if the CT
+is changed these indices can refere to any damn color at all. This is bad for 
+an elaborate package.
+
+Solution is to store this particular CT at startup and then invoke it and override
+any existing CT with this particular CT in any procedure that uses colors.
+
+SetColors fills the CT which is:
+
+ RED      GREEN      BLUE    CT_INDEX
+
+0         0          0       0       'setcolors' puts the R,G,B values for 
+...       ...        ...     ...     the !sys_color_names at the end of the CT
+11        11         11      11      so the variables hold the values for the
+...       ...        ...     ...     last 12 indicies in the CT.
+255       255        255     255 
+
+R,G,B and CT_INDEX are all byte(256) arrays
+
+We then explicitly load this color table so that we can define it as a
+system variable structure
+
+; fetch this color table
+;
+tvlct,red,green,blue,/get
+;
+; define the color table i/o structure 
+;
+ct={tmbidl_color_table, $
+    red:bytarr(256),    $
+    green:bytarr(256),  $
+    blue:bytarr(256),   $
+    oldr:bytarr(256),   $
+    oldg:bytarr(256),   $
+    oldb:bytarr(256)    $
+    }
+;
+defsysv,'!ct',replicate({tmbidl_color_table}, 1)
+;
+!ct.red=red & !ct.green=green & !ct.blue=blue & 
+................................................................................
+And that is the system that allows one to always get the right colors with, say,
+!yellow  AND at the same time retain full flexibility with the CT.
+
+Each procedure that uses the !color_names  needs to do the following:
+
+ON ENTRY:
+
+@CT_IN
+
+; fetch and store the existing CT 
+;
+tvlct,oldr,oldg,oldb,/get
+!ct.oldr=oldr
+!ct.oldg=oldg
+!ct.oldb=oldb
+;
+; recover and install TMBIDL color table
+;
+r=!ct.red
+g=!ct.green
+b=!ct.blue
+tvlct,r,g,b
+;
+
+ON EXIT restore the original CT
+
+@CT_OUT
+
+;
+; restore original CT on exit
+;
+r=!ct.oldr
+g=!ct.oldg
+b=!ct.oldb
+tvlct,r,g,b
+;
+
+
+Thus:
+
+pro xxx
+
+    on_error
+
+    @CT_IN
+
+    code
+
+    @CT_OUT
+return
+end
+
+

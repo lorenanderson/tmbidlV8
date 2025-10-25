@@ -1,0 +1,90 @@
+#
+#  TMBIDL V7.1 INITIALIZATION FILE  Boston University 5 August 2013
+#
+#  On NINKASI IDL lives in the directory: /usr/local/itt/idl81
+#  We are thus running IDL v8.1
+#
+#  IDL has changed its directory structure so we need to expand the path
+#
+#  Put everything you can think of in this path.  In particular, you 
+#  need to provide paths to packages that might not be loaded
+#
+
+setenv IDL_PATH ~
+
+setenv LOCAL_IDL /home/groups/3helium/tmbidl_v8/
+
+setenv VERSION v7.1/
+
+setenv LOCAL_TMBIDL ${LOCAL_IDL}${VERSION}
+
+setenv IDL_STARTUP ${LOCAL_TMBIDL}startup/STARTUP.TMBIDL
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}data
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}pro/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}pro/flags
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}colors
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}lines
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}astrolib
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}astrolib/pro
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}astrolib/DOC
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}astrolib/DOC/html
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}textoidl
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}coyote     
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}markwardt
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}saves
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}archive
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}utilities
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}RRL
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}RRL/pro
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}KANG
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}KANG/pro
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}HI_Models
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}HI_Models/pro
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}sandboxes/tmb/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}sandboxes/lda/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}sandboxes/dsb/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}sandboxes/rtr/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_IDL}sandboxes/tvw/
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}unipops
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}GRS
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}GRS/pro
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}buao
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}arecibo
+
+setenv IDL_PATH ${IDL_PATH}:/home/apps/itt/idl71/lib/hook:/home/apps/itt/idl71/lib/obsolete:/home/apps/itt/idl71/lib/utilities:/home/apps/itt/idl71/lib/dicomex:/home/apps/itt/idl71/lib/itools/components:/home/apps/itt/idl71/lib/itools/framework:/home/apps/itt/idl71/lib/itools/ui_widgets:/home/apps/itt/idl71/lib/itools:/home/apps/itt/idl71/lib/imsl:/home/apps/itt/idl71/lib/wavelet/source:/home/apps/itt/idl71/lib/wavelet/data:/home/apps/itt/idl71/lib/bridges:/home/apps/itt/idl71/lib/astro/pro:/home/apps/itt/idl71/lib:/home/apps/itt/idl71/examples/doc/bridges:/home/apps/itt/idl71/examples/doc/dicom:/home/apps/itt/idl71/examples/doc/file_io:/home/apps/itt/idl71/examples/doc/image:/home/apps/itt/idl71/examples/doc/itools:/home/apps/itt/idl71/examples/doc/language:/home/apps/itt/idl71/examples/doc/objects:/home/apps/itt/idl71/examples/doc/plot:/home/apps/itt/idl71/examples/doc/sdf:/home/apps/itt/idl71/examples/doc/shaders:/home/apps/itt/idl71/examples/doc/signal:/home/apps/itt/idl71/examples/doc/utilities:/home/apps/itt/idl71/examples/doc/widgets:/home/apps/itt/idl71/examples/data:/home/apps/itt/idl71/examples/HP_TIFF:/home/apps/itt/idl71/examples/imsl:/home/apps/itt/idl71/examples/misc:/home/apps/itt/idl71/examples/mjpeg2000:/home/apps/itt/idl71/examples/ogc/wcs:/home/apps/itt/idl71/examples/ogc/wms:/home/apps/itt/idl71/examples/widgets/wexmast:/home/apps/itt/idl71/examples/widgets:/home/apps/itt/idl71/examples/demo/demodata:/home/apps/itt/idl71/examples/demo/demosrc:/home/apps/itt/idl71/examples/demo/demoslideshows/slideshowsrc:/home/apps/itt/idl71/examples/demo:/home/apps/itt/idl71/examples
+
+#
+setenv PSPRINTER 'lp0'         # printer in main office at BU
+#setenv PSPRINTER 'lp'         # printer	in Reber 105
+#setenv PSPRINTER 'ops4050'    # printer in GBT control room

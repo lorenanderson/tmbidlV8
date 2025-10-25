@@ -1,0 +1,118 @@
+From bania@inanna.bu.edu  Mon Jun 25 14:02:48 2007
+X-VM-v5-Data: ([nil t nil nil nil nil nil nil nil]
+	["4252" "Monday" "25" "June" "2007" "14:02:39" "-0400" "Thomas Bania" "bania@inanna.bu.edu" nil "90" "question of style" "^From:" nil nil "6" nil nil nil nil nil nil nil nil nil]
+	nil)
+Return-Path: <bania@inanna.bu.edu>
+X-Original-To: bania@inanna.bu.edu
+Delivered-To: bania@inanna.bu.edu
+Received: from relay4.bu.edu (relay4.bu.edu [128.197.27.234])
+	by inanna.bu.edu (Postfix) with ESMTP id D0549171C7
+	for <bania@inanna.bu.edu>; Mon, 25 Jun 2007 14:02:48 -0400 (EDT)
+X-Envelope-From: bania@inanna.bu.edu
+Received: from inanna.bu.edu (inanna.bu.edu [128.197.73.43])
+	by relay4.bu.edu (8.13.1/8.13.1) with ESMTP id l5PI2dkL017016
+	for <bania@bu.edu>; Mon, 25 Jun 2007 14:02:39 -0400
+Received: by inanna.bu.edu (Postfix, from userid 4863)
+	id 6D43C171CA; Mon, 25 Jun 2007 14:02:39 -0400 (EDT)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+Content-Transfer-Encoding: 7bit
+Message-ID: <18048.831.403161.461422@localhost.localdomain>
+X-Mailer: VM 7.19 under Emacs 21.4.1
+X-Score-Level: 0
+From: bania@inanna.bu.edu (Thomas Bania)
+To: rtr@virginia.edu, dbalser@nrao.edu, bania@bu.edu
+Subject: question of style
+Date: Mon, 25 Jun 2007 14:02:39 -0400
+
+bob and dana
+
+i need for your input on a matter of strategy. TMBIDL has
+as its basic data structure a format with a header that
+has a fixed size of 1024 bytes.  Since v1.0 just before
+the data array, !b[].data, there has been a built in pad
+called 'history':
+
+.....
+       sideband:bytarr(4), $          ;     4         468   resulting sideband U/L
+       data_points:!data_points, $    ;     4         472   # data points in spectrum
+       history:bytarr(552), $         ;   552        1024   annotation string     
+       data:fltarr(!data_points) $ ;   16,384      17,408     
+
+'history' has lots of room; indeed it is bigger than the rest
+of the header.  i intended it for comments and future expansion.
+
+when dealing with the UniPops archive, there was information
+in Bob's nsaves that required that i add more variables to 
+the header.  this is just what 'history' was for:
+
+       sideband:bytarr(4), $          ;     4         468   resulting sideband U/L
+       data_points:!data_points, $    ;     4        1024   # data points in spectrum 
+      $ ; MUST LEAVE DATA_POINTS HERE FOR BACKWARDS COMPATIBILITY
+       calfact:bytarr(8), $           ;     8         480   140-ft calibration factor
+       calstat:bytarr(32), $          ;    32         512   calibration status string
+       dstat:bytarr(32), $            ;    32         544   data reduction status
+       rxobs:bytarr(32), $            ;    32         576   Rx combo ID string
+       comment:bytarr(32), $          ;    32         608   e.g. 'solid' detection    
+       cmt:bytarr(32), $              ;    32         640   may not be used at all
+       history:bytarr(384), $         ;   384        1020   annotation string   
+       data:fltarr(!data_points) $ ;   16,384      17,408   the data array    
+
+Today I was working on the v5.0 front end and found that I had
+originally defined 'calfact' in the header above as a double float
+since it was stored as a float in the UniPops nsave.  but this
+made it NOT backwards compatible with the 3He PNe nsaves that
+rtr has done for the GBT data because 'history' is a byte array.
+The work around is to declare 'calfact' as a byte array and
+write the float UniPops value out as a string and then convert
+it back inside IDL if necessary.
+
+So this is the point that I want you both to address.  It seems
+inelegant to write floating point values as a string.  But that
+is what "history",s flexibility requires.  We have no idea what
+future variables we will want to pack there.  They will certainly
+be an admixture of string, interger, and float variables.  To
+maintain backwards compatibility we are forced to stay in 
+string space for the rest of the header.
+
+Do you agree?  Can you see any way around this?  
+
+Or do we want to ignore backwards compatibility and choose
+to write translation software when we are forced to do so?
+
+The whole thing is not so bad given my reworking and simplifying
+of the TMBIDL startup process.  I have now written 
+start_CUSTOM.pro
+in which you can easily invoke whatever data structure is
+appropriate for use.  So you can *always* get to the data
+no matter what version of the {gbt_data} structure it is
+written in.  BUT, you wouldn't be able to work across 
+multiple epochs using different {gbt_data} versions.  
+You would have to either translate the data or work 
+in string space in the header henceforth....
+
+
+That said, please take another look at the contents of the
+header when you get the chance.  It contains SDFITS v1.1
+information.  Surely there are more things being passed now
+that probably should now go in the header.  Too, if you
+want me to define something in the header, please say so
+and tell me what and why.  
+
+Thanks for your input.
+
+-tmb
+
+-- 
+=============================================================
+Professor Tom Bania                   EMAIL: bania@bu.edu
+Institute for Astrophysical Research
+Department of Astronomy               PHONE: (617) 353-3652
+Boston University                       FAX: (617) 353-5704
+725 Commonwealth Ave.                  CELL: (617) 828-9915
+Boston MA 02215 USA 
+
+"If you don't get it here, you don't get it anywhere."  
+                                     - Joseph Campbell
+=============================================================
+

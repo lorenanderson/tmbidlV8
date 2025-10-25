@@ -1,7 +1,0 @@
-   
-   This is NOT a directory for storing FITS or SDFITS data!
-
-   It is, rather, a directory for storing files containing
-   Gaussian fits to continuum data created via the CFIT suite
-   of procedures in TMBIDL.
-

@@ -1,0 +1,126 @@
+==================================================================
+ HOW TO CREATE HTML HYPERTEXT LINKS FOR TMBIDL V5.0 DOCUMENTATION
+==================================================================
+
+
+To make .html files of TMBIDL V5.0 and its main libraries that can
+then be viewed with your web browser do the following:
+
+1. Run IDL from the v5.0/ directory. This can be either TMBIDL or just
+   plain IDL.  Best to do this from IDL as part of the TMBIDL V5.0
+   installation process.
+
+2. To create an HTML file containing the v5.0 Documentation and
+   all the procedures, together with hypertext links to the 
+   procedure .pro code itself, compile these two procedures
+   in order:
+
+   .compile ../v5.0/DOCS/html/mk_html_v5_0.pro
+   .compile ../v5.0/DOCS/html/create_v5_0.pro
+
+   You must first modify these procedures to match the directory
+   paths for your local TMBIDL installation.  After modification,
+   compile the procedures and 
+
+   Execute 'create_v5_0' to create '../v5.0/DOCS/TMBIDL_V5_0.html'
+                                    =============================
+    
+   This is the .html file name in the original unmodified form 
+   of these procedures.  You can call it anything you wish.
+
+   This .html file can be read by your favorite browser.  It provides 
+   hypertext links to all the TMBIDL commands as well as links to the 
+   .pro procedure files themselves so you can see the IDL code for each
+   procedure.  It also provides hypertext links to all the TMBIDL text
+   documents in the ../v5.0/DOCS/ directory.  
+
+3. To create an HTML file containing the procedures in the 
+   GSFC/JHU Astrolib and TeXtoIDL libraries, together with hypertext
+   links to the procedure .pro code itself, complie these two 
+   procedures in order:
+
+   .compile ../v5.0/DOCS/html/mk_html_libs_v5_0.pro
+   .compile ../v5.0/DOCS/html/create_libs_v5_0.pro
+
+   Execute 'create_libs_v5_0' to create '../v5.0/DOCS/TMBIDL_LIBS_V5_0.html'
+                                        ===================================
+
+4. CUSTOMIZING FOR YOU LOCAL TMBIDL INSTALLATION
+
+We hacked the IDL 'mk_html_help.pro' command for this stuff.
+TMB tried to make the procedures installation independent but got
+lost in a mire of directory dependencies and HTML code.  So you
+need to hack all four of these files and put in your LOCAL FULLY 
+QUALIFIED FILE names for the directories where stuff is located:
+
+Here are the lines to change:
+
+==================================
+../v5.0/DOCS/html/mk_html_v5_0.pro
+==================================
+
+CHANGE THE DOCUMENT DIRECTORY NAME TO MATCH YOUR LOCAL INSTALLATION:
+line 410
+
+You wish to add more documents.  Look at line 412 in the procedure
+to see how to add a document.  You can change the order of the 
+.html display by shuffling the entries around.
+
+=================================
+../v5.0/DOCS/html/create_v5_0.pro
+=================================
+
+You may need to change things starting at line 17.
+;
+; Add or subtract as many directories as you wish to see:
+;
+dir=strarr(7)
+dir=['/idl/idl/v5.0/',   '/idl/idl/continuum','/idl/idl/archive/', $
+     '/idl/idl/lines/',  '/idl/idl/textoidl/',                     $
+     '/idl/idl/unipops/','/idl/idl/GRS/']
+;
+; Change this outfile to match local needs: line 24.
+;
+outfile='/idl/idl/v5.0/DOCS/html/TMBIDL_V5_0.html'
+
+change to whatever you wish
+
+========================================
+ ../v5.0/DOCS/html/mk_html_libs_v5_0.pro
+========================================
+
+Change line 406
+; dsb - hardwire user documents
+;
+; YOU WILL NEED TO MODIFY THE DIRECTORY NAME FOR ASTROLIB
+;
+    ddir = '/idl/idl/astrolib/'
+    PRINTF,final_file,'<A NAME="DOCSLIST">'
+    PRINTF,final_file,'<H1>List of Documents</H1></A>'
+    PRINTF,final_file,'<UL>'
+    PRINTF,final_file,'<LI><A HREF="'+ddir+'README">ASTROLIB<P>'
+    PRINTF,final_file,'<LI><A HREF="'+ddir+'contents.txt">CONTENTS<P>'
+    ddir = '/idl/idl/textoidl/'
+
+==>  Change the file names in the ddir assignments:  2 changes,
+     lines 406 and 415.
+
+======================================
+../v5.0/DOCS/html/create_libs_v5_0.pro
+======================================
+
+dir=strarr(2)
+dir=['/idl/idl/astrolib/pro/','/idl/idl/textoidl/']
+
+Add whatever additional libraries you wish.
+You need to do this recursively in both procedures:  
+all new directories must be in BOTH procedures.
+
+outfile='/idl/idl/v5.0/DOCS/TMBIDL_LIBS_V5_0.html'
+  
+Change to whatever you want.
+
+
+
+
+

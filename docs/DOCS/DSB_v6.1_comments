@@ -1,0 +1,158 @@
+DANA
+
+THANKS FOR THE COMMENTS.  YOU ARE AN EXCELLENT BETA TESTER.  
+MY RESPONSES ARE ALL IN CAPS....
+
+Tom,
+
+Some feedback:
+
+1. Under the v6.1 directory are sub-directories tmb, rtr, lda, dsb.  I
+thought we decided to move these outside the "package" by placing them
+in their own directory called "sandboxes".  But they appear in both
+places.  I also see both sets are in TMBIDL.INIT.
+
+YES.  I FORGOT TO DO THIS. NOW DONE.  ONLY ../tmbidl/sandboxes/ 
+SHOULD NOW BE USED FOR OUR OWN CODE. 
+
+THE IDEA IS FOR EACH PERSONAL SANDBOX TO CONTAIN IDL CODE AND 3
+FILES:
+
+GLOBALS_TMB  COMPILE_TMB  INITIALIZE_TMB  WHERE HERE I GIVE THE NAMES
+FOR MY TMB/ SANDBOX.
+
+EACH FILE IS AN EXECUTIBLE IDL BATCH FILE THAT CONTAINS, RESPECTIVELY,
+
+GLOBAL SYSTEM VARIABLE DEFINITIONS, EXPLICIT .COMPILE COMMANDS FOR
+RELEVANT .PRO'S, AND AN INITIALIZE FILE STARTING HERE WITH:
+
+@/idl/tmbidl/sandboxes/tmb/GLOBALS_TMB
+@/idl/tmbidl/sandboxes/tmb/COMPILE_TMB
+
+AND THEN HAVING ANY IDL/TMBIDL COMMANDS OR VARIABLE DEFINITIONS YOU MAY
+WISH ...
+
+
+2. I would remove the tmbidl version label (v6.0, v6.1, etc.) to all
+file names.  For example, use the filename STARTUP.IDL instead of
+STARTUP.IDL.V6.0.  Since as we move to a new version (e.g, from v6.0
+to v6.1) these names tend not to be updated if there are no changes
+but then I worry that I am using the wrong file.
+
+It seems to me, at least, that the directory name allows one to
+distinguish between versions and the only place this is required is in
+TMBIDL.INIT as
+
+setenv VERSION v6.1
+
+YES, YOU ARE ENTIRELY CORRECT.  CLEANING UP STUFF LIKE THIS IS WHAT
+I HAD HOPED TO DO WITH YOUR INPUT.  I HAVE REMOVED SOME UNNECESSARY
+FILES FROM STARTUP/ AND CHANGED THE NAME OF STARTUP.IDL.V6.0 TO THE
+GENERIC STARTUP.TMBIDL.  
+
+3. It appears in your startup file you were running from the v6.0
+directory.  That is, on ninkasi in /idl/tmbidl/v6.1/startup/TMBIDL.INIT:
+
+setenv VERSION v6.0
+
+GAK YES!!!! NO WONDER I HAD NO TROUBLE.... SIGH.   FIXED.
+I RUN OUT OF THE ALIAS:
+
+inittmbidl      cd /idl/tmbidl/v6.1/startup/ ; source TMBIDL.INIT; idl
+inittmbidlde    cd /idl/tmbidl/v6.1/startup/ ; source TMBIDL.INIT; idlde
+
+BUT CLEARLY FORGOT TO CHANGE TMBIDL.INIT.   
+
+4. I am confused by these three lines in TMBIDL.INIT:
+
+THAT IS BECAUSE I SCREWED UP THE FILE NAMES.....!  THEY ARE
+NOW, PROPERLY: 
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/idl/v6.0/GRS
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/GRS
+
+GALACTIC RING CO SURVEY IDL CODE                
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/idl/v6.0/buao
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/buao
+
+BOSTON UNIVERSITY -- ARECIBO OBSERVATORY HI SURVEY IDL CODE
+I HAVE MADE THE MISSING BUAO/ DIRECTORY AND PUT IN A PLACEHOLDER
+00README FILE
+
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/idl/v6.0/bozo
+setenv IDL_PATH ${IDL_PATH}:${LOCAL_TMBIDL}/arecibo
+
+ARECIBO IDL CODE.  
+
+Where do these directories really live?  I realize I do not need them
+now but I do not seem them on ninkasi.
+
+*NONE* OF THESE HAVE BEEN DEBUGGED AND THERE IS NOTHING IN BUAO/ 
+
+
+5. The behavior of the x-axis appears to have changed in v6.1.  For
+example, if I perform the following:
+
+chan
+setx,0,1000
+xx
+velo
+xx
+
+I see the spectrum in velocity units from 0 to 1000 km/s.  Before
+we converted the channel to velocity and displayed the range of the
+converted values.  This allows one to go back and forth without having
+to run SETX to see the same data region.
+
+CRAP.  THANKS FOR POINTING THIS OUT.  THIS WAS CAUSED BY MY CHANGES
+TRYING TO DEAL WITH INTERFACING LOREN'S 'KANG' GUI FOR DEALING 
+INTERACTIVELY WITH FITS IMAGES WITH TMBIDL.  HE AND I NEVER GOT
+THE INTERFACE FINISHED.  PROBLEM WAS CAUSED BY CT_IN AND CT_OUT
+TRYING TO SAVE THE PLOT RANGES.  I HAVE YET TO FIGURE OUT JUST
+HOW  !X.CRANGE AND !X.RANGE INTERACT AND I HAD DEFINED A 
+SYSTEM GLOBAL !TMBIDL_X_RANGE THAT I WAS TRYING TO USE TO SAVE
+STUFF.
+
+FIX WAS TO COMMENT OUT THIS STUFF IN CT_IN AND CT_OUT.
+
+FOR A TIME TODAY, HOWEVER, I MANAGED TO PUT TMBIDL INTO A STATE 
+WHEREIN I COULD *NOT* ALTER THE X OR Y AXIS RANGES.... SIGH. 
+
+6. The new postscript procedures seems to work well for me.  Is there
+anyway to generate a plot that shows the Gaussian fit without the Gaussian
+fit numbers being displayed in the top left corner of the plot?
+
+YOU HAVE ASKED FOR THIS BEFORE AND NOW, FINALLY, YOU HAVE IT.  THERE IS
+A NEW VERSION OF G.PRO WITH A KEYWORD NO_ANNOTATE=NO_ANNOTATE THAT 
+SURPRESSES PLOTTING THE GAUSSIAN FIT INFORMATION.
+
+SYNTAX:  G, /NO   SUPPRESSES THE FIT INFORMATION   'G' WORKS AS BEFORE
+===============	  
+
+dsb
+
+
+
+Thomas Bania wrote:
+> this just goes on and on and on.  terminal ennui.
+>
+> i just had to change inittmbidl      cd /idl/tmbidl/v6.0/startup/ ; 
+> source TMBIDL.INIT; idl to
+> inittmbidl      cd /idl/tmbidl/v6.1/startup/ ; source TMBIDL.INIT; idl
+>
+> you will need to fetch stuff from  ../tmbidl/sandboxes/tmb/    i would 
+> just replace this entire
+> directory on your machine installation.
+>
+> if you would, please, keep a detailed record of what you had to change 
+> during the installation of
+> V6.1.  This would:  a.) give me text for INSTALLATION_NOTES and b.) 
+> document issues that
+> I might be able to resolve, making future installations that much easier.
+>
+> ciao
+>
+> -tmb
+>
+

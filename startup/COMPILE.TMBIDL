@@ -9,6 +9,8 @@
 ; V7.0   may2013 tmb/tvw 
 ; V7.1   aug2013 tmb 
 ; V8.0 01jul2014 tvw - updated to v8.0 structure
+; V8.1? 10mar2016 tmb - VEGAS tweaks
+; V8.1? 14dec2021 tmb - added getpath.pro from Robishaw 
 ;
 ; ==>  Assumes INITTMBIDL points to the ../source/pro/ directory
 ;
@@ -72,7 +74,9 @@ defsysv, '!debug', 1             ;  start in debug mode
 .compile ../source/pro/tmbrestore.pro  ;  RESTORES  variables + procedures
 .compile ../source/pro/pause.pro       ;  pause execution via get_kbrd(1) 
 .compile ../source/pro/which.pro       ;  Tim Robishaw's proc finder routine
-.compile ../source/pro/get_help.pro    ;  auto HELP documenter 
+.compile ../source/pro/get_help.pro    ;  auto HELP documenter
+.compile ../source/pro/getpath.pro     ;  Tim Robishaw's IDL path finder
+                                       ;  prints fully qualified dir names
 .compile ../source/pro/jpeg.pro        ;  write graphics screen as a .jpg
 .compile ../source/pro/bye.pro         ;  write JOURNAL file and EXIT IDL
 ;
@@ -89,6 +93,8 @@ defsysv, '!debug', 1             ;  start in debug mode
 ;
 ;  GBT data IO, sorting, cataloging, and listing
 ;
+.compile ../pro/makesrclist.pro  ; scans online/offline/nsave file + makes source name list
+.compile ../pro/makelinelist.pro ; scans online/offline/nsave file + makes line ID  list
 .compile ../source/pro/tp.pro           ; toggle !tp=1 -> TP data 
 .compile ../source/pro/fs.pro           ; toggle !tp=0 -> FS data
 .compile ../source/pro/find_file.pro   ; test whether or not a file exists 
@@ -202,6 +208,7 @@ defsysv, '!debug', 1             ;  start in debug mode
 ;
 .compile ../source/pro/chan.pro        ; SHOW channels as x-axis  toggle
 .compile ../source/pro/velo.pro        ; SHOW velocity as x-axis  toggle
+.compile ../source/pro/velx.pro        ; SHOW imported velocity as x-axis toggle
 .compile ../source/pro/freq.pro        ; SHOW frequency as x-axis  toggle
 .compile ../source/pro/azxx.pro        ; SHOW azimuth as x-axis  toggle
 .compile ../source/pro/elxx.pro        ; SHOW elevation as x-axis  toggle
@@ -354,6 +361,7 @@ defsysv, '!debug', 1             ;  start in debug mode
 ;
 .compile ../source/pro/sd_to_gbt.pro       ; SDFITS to {gbt_data} conversion
 .compile ../source/pro/rxidrec.pro         ; ID rx's using GBT sampler for a rec
+.compile ../source/pro/rxidrecVEGAS.pro    ; ID rx's using rrls.catalog 
 .compile ../source/pro/Lmake.pro           ; automatic SDFITS->ONLINE file initialization
 .compile ../source/pro/make_ONLINE.pro     ; create ONLINE data file
 .compile ../source/pro/getonline.pro       ; get rec# from ONLINE file
@@ -363,7 +371,6 @@ defsysv, '!debug', 1             ;  start in debug mode
 .compile ../source/pro/close_datafile.pro  ; close ONLINE and OFFLINE data files
 .compile ../source/pro/attach.pro          ; attach new files, e.g. new data to ONLINE
 .compile ../source/pro/def_xaxis.pro       ; set x-axis definition: CHAN/FREQ/VELO/VGRS
-;                                                  continuum: AZXX/ELXX/RAXX/DECX
 .compile ../source/pro/def_yaxis.pro       ; set y-axis units and type for label
 .compile ../source/pro/make_data.pro       ; create {gbt_data} file 
 .compile ../source/pro/online.pro          ; choose ONLINE data file for search
@@ -393,6 +400,7 @@ defsysv, '!debug', 1             ;  start in debug mode
 .compile ../start/start_DSB.pro       ; start DSB custom file
 .compile ../start/start_LDA.pro       ; start LDA custom file
 .compile ../start/start_TVW.pro       ; start TVW custom file
+.compile ../start/start_GBT_VEGAS.pro ; start VEGAS TMBIDL
 .compile ../start/START.pro           ; main TMBIDL start driver invokes the above;
 ;
 ; CONTINUUM procedures 
@@ -558,3 +566,18 @@ defsysv, '!debug', 1             ;  start in debug mode
 device,true_color=24,decomposed=0
 ; make IDL refresh hidden windows
 device, RETAIN=2
+;
+; LDA tests
+;
+;.commpile ../sandboxes/lda/wham.pro
+;.compile ../sandboxes/lda/accum.pro
+;.compile ../sandboxes/lda/acquire.pro
+;.compile ../sandboxes/lda/autorfi.pro
+;.compile ../sandboxes/lda/avgrrl.pro
+;.compile ../sandboxes/lda/bam.pro
+;.compile ../sandboxes/lda/interprrl_rvsys.pro
+;.compile ../sandboxes/lda/processrrl_rvsys.pro 
+;.compile ../sandboxes/lda/makelinelist.pro 
+;.compile ../sandboxes/lda/interpsinc2.pro
+;.compile ../sandboxes/lda/Lmake.pro
+;.compile ../sandboxes/lda/quickline.pro

@@ -1,0 +1,83 @@
+;==========================================================================
+; Code to give RT examples and RRL Modelling
+; @/mnt/drang/idl/tmbidlV8/sandboxes/dsb/radTrans/examples
+;==========================================================================
+rec={cloud,d:0.d,vel:0.d,size:0.d,den:0.d,temp:0.d,sigma:0.d}
+blk={cloud}
+;
+; Example model
+cld1={cloud}
+cld1.d=2. & cld1.vel=-50. & cld1.size=10. & cld1.den=5.0 & cld1.temp=1.d4 & cld1.sigma=10.
+cld2={cloud}
+cld2.d=7. & cld2.vel=+0. & cld2.size=10. & cld2.den=10. & cld2.temp=1.d4 & cld2.sigma=10.
+cld3={cloud}
+cld3.d=12. & cld3.vel=50. & cld3.size=10. & cld3.den=15. & cld3.temp=1.d4 & cld3.sigma=10.
+cld4={cloud}
+cld4.d=17. & cld4.vel=100. & cld4.size=10. & cld4.den=20. & cld4.temp=1.d4 & cld4.sigma=10.
+;
+ex1=[cld1, cld2, cld3, cld4]   
+;
+; S206 GBT HM NEBULA model (N.B., H91alpha transition)
+cld5={cloud}
+cld5.d=3.3 & cld5.vel=+0. & cld5.size=6. & cld5.den=120. & cld5.temp=9000. & cld5.sigma=12.3
+;
+ex2=[cld5]   
+;
+; tmb hacks at attempt to model G45 WIM spectrum
+;     this code generates WIM spectrum using rotation curve not velocities in cloud structures
+; lgal=45.
+; radtrans,lgal=lgal,clouds=wim,/noclouds
+;
+wim1={cloud} & wim2={cloud}
+wim1.d=5.0 & wim1.vel= +0. & wim1.size=6. & wim1.den=0.0050 & wim1.temp=9000. & wim1.sigma=7.7
+wim2.d=3.0 & wim2.vel=+20. & wim2.size=6. & wim2.den=0.0025 & wim2.temp=9000. & wim2.sigma=11.0
+wim=[wim1,wim2]
+;
+;
+;
+;=================================================================
+; los,clouds=ex1 -- Plots Line of Sight (los) cloud distibution
+; los,clouds=ex2
+; los,clouds=ex3
+;=================================================================
+; radtrans.pro -- HI radiative transfer producing model HI spectra 
+;                 various modes available
+; 
+; radtrans,clouds=ex1
+; radtrans,clouds=ex2
+; radtrans,clouds=ex3
+;          gives 1D los spectrum from command line input cloud parameters
+; radtrans,clouds=ex3,lgal=36.,/noclouds
+;          ignores cloud velocities and instead uses Vlsr
+;          for cloud distance based on model rotation curve
+;
+; radtrans,clouds=ex1,/noclouds,lgal=45 90 135 180 225 270 315 359
+;
+; synthlv,ex   -- HI (l,v)-map for predefined model 'ex'
+;         ex=0 -- constant evereything
+;                  HI density=0.4 #/cc Tspin=110 K sigma=5 km/s Clemens Rotation Curve
+;	     1 -- model spiral galaxy. HI ONLY in spiral arms and bulge:
+;                 HI density=1.0 #/cc  Tspin= 40K  sigma=5 km/s  Clemens Rotation Curve
+;                 2-armed Spiral with r0=2.52 kpc, theta0=0. degs, pitch=12. degs, and 1.6 turns
+;            2 = combine ex=0 and ex=1, i.e. a homogeneous distribution with a spiral on top
+;
+; pspiral.pro - plots spiral pattern used for modelling 
+;
+; synthlv, ex, dl=2
+;
+; lgal = 36 spectrum:  Arecibo HI observation vs Models
+; radtrans,lgal=lgal,/model,/noclouds  <== constant density ex=0 model
+; vlos,lgal,/flag                      <== shows Vterminal
+; vlos,lgal,/flag,rmax=15
+;
+model=[100.,.2,5.]
+;
+; radtrans,lgal=lgal,model=model,/noclouds,rmax=15.,/expdisk
+;
+; radtrans,lgal=lgal,/model,/noclouds,rmax=15.,/expdisk
+;
+; radtrans,lgal=lgal,/model,/noclouds,rmax=15.,/expdisk,/smodel
+;
+; clearly, HI LOS distribution is more complex than this
+;
+

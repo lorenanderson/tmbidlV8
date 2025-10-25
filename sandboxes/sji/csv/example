@@ -1,0 +1,24 @@
+;=====================================================================
+; Test code to see if test_csv.pro works properly
+; @/mnt/drang/idl/tmbidlV8/sandboxes/sji/csv_example
+;=====================================================================
+rec={arr,alpha:0.,beta:0.,gamma:0.,delta:0.}
+;
+arr1={arr}
+arr1.alpha=1. & arr1.beta=10. & arr1.gamma=100. & arr1.delta=10.
+;
+arr2={arr}
+arr2.alpha=2. & arr2.beta=20. & arr2.gamma=200. & arr2.delta=10.
+;
+arr3={arr}
+arr3.alpha=3. & arr3.beta=30. & arr3.gamma=300. & arr3.delta=10.
+;
+struct=[arr1,arr2,arr3]
+;
+a=string('alpha')
+b=string('beta')
+c=string('gamma')
+d=string('delta')
+;
+header=[a,b,c,d]
+;

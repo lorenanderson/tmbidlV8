@@ -1,0 +1,292 @@
+/idl/tmbidlV8/sandboxes/dan
+
+==================================================================
+DIRECTORIES
+==================================================================
+old/
+- Contains outdated or dysfunctional procedures
+
+
+
+===================================================================
+PROCEDURES
+===================================================================
+bighii.pro
+- This plots 1420 MHz continuum emission contours from the CGPS and
+calculates the electron density (using the emission measure with 
+keyword necalc or the stellar ionizing fluxes with keyword strom)
+treating Cyg X as a massive HII region with Cyg OB2 at its center
+
+
+
+bignecalc.pro
+- Calculates the electron density in Cyg OB2 using the emission
+measure from the CGPS (it is called by bighii.pro)
+
+
+
+bigstrom.pro
+- Calculates the electron density in Cyg OB2 using the total ionizing
+flux of all of the OB stars
+
+
+
+bowshock.pro
+- Makes color plots of the IR features (specifically, the bowshocks).
+Still needs a lot of work---it's sloppy but I'll clean it up...
+
+
+
+cgps.pro
+- Plots the 1420 MHz continuum emission contours from the CGPS around
+Cyg OB2. Note, it is essentially rendered obsolete by bighii.pro, which
+does the same thing over the CPGS's full coverage
+
+
+
+clstars.pro
+- Plots the polarizations from Professor Clemens' data. Note,
+oclstars.pro also plots the polarizations and is called by other
+procedures. If this procedure is to be used for publications, it'll
+need a lot of work
+
+
+
+compas.pro
+- Calculates the positions of the OB stars in Wright et al. 2016
+using the method used in Comeron & Pasquali paper that calculated
+the origin of a runaway from Cyg OB2 (this needs some work, but may
+be obsolete now thanks to gaia data)
+
+
+
+drawclemens.pro
+ - Draws the vectors and circles from Clemens' data (all of the
+ colors and sizes are the same as what his software produces in ds9)
+
+
+
+fig1dan.pro
+- Plots the nice three-color image from ds9 for Figure 1 of the paper
+
+
+
+gaiacyg.pro
+- Reads in GAIA data for Cyg X (only stars in Cyg OB2 if asked). While
+this only reads in a certain subset of the variables measured by GAIA,
+it can be easily adapted to read in all of the data
+
+
+
+gaiafindob.pro
+- Search for the OB stars in Cyg OB2 in GAIA dataset. It searches for
+stars within a distance from the locations listed in Wright et al 2015
+and Berlanas et al. 2017 equivalent to 40 km/s over 10 years, which
+should guarantee that all OB stars are included
+
+
+
+gaiaob2.pro
+- Essentially the same as gaiacyg.pro, but this one can write the data
+to a file that can be handled by read_table (with keyword write). This
+may take a while to run
+
+
+
+gaiaobfile.pro
+- Makes cuts on the stars selected in gaiafindob.pro to try to identify
+the OB stars. Different keywords allow for cuts based on distance, color,
+etc
+
+
+
+gaiaplots.pro
+- Makes many different plots with the stars from GAIA in Cyg OB2
+
+
+
+hist_plot_multi.pro
+- Same as hist_plot.pro, but for 2 sets of data
+
+
+
+hist_plot.pro
+- Make a nice-looking histogram (a bit finicky if the kewyords aren't
+all right)
+
+
+
+masscalc.pro
+- Used to calculate the mass of the atomic and molecular gas in Cyg OB2
+
+
+
+minicob2.pro
+- Plots the distribution of CO using data from the CfA 1.2m
+(Leung & Thaddeus). Note, np.pro does this, so this procedure is
+essentially obsolete
+
+
+
+minicont.pro
+- Show a contour of the CO data from the CfA 1.2m (essentially makes
+same figure as the one given in Leung & Thaddeus)
+
+
+
+ne2r.pro
+- Calculate how big a Stromgren sphere should be for a given electron
+density (in Cyg OB2)
+
+
+
+nevr.pro
+- Plots the electron density vs path length 
+
+
+
+np.pro
+- Plots the column density in Cyg OB2 using EBHIS HI data and CfA
+1.2m CO data. It can be used to plot the HI, H2, or total proton
+column density with the proper keywords
+
+
+
+oclstars.pro
+- Uses oplot to show Clemens' stars (similar to drawclemens)
+
+
+
+oplothii.pro
+- Uses oplot to put the HII regions from the WISE catalog on an existing
+plot
+
+
+
+oplothii.pro
+- Uses oplot to put the HII regions from the WISE catalog on
+an existing plot
+
+
+
+oplotscale.pro
+- Imported procedure that draws a scale bar on an existing plot
+
+
+
+oplotstars.pro
+- Uses oplot to put the OB stars from Wright et al. 2015 and Berlanas
+et al. 2017on an existing plot
+
+
+
+pm2d.pro
+- Makes calculations of velocity and distance for stars in the
+DANCe survey (Wright et al 2016). GAIA probably makes this obsolete
+
+
+
+pm3d.pro
+- Same as pm2d.pro, except only for stars also in Kiminki's radial
+velocity survey, and now data is 3D
+
+
+
+pm_age.pro
+- Compares the distances traveled or proper motions of stars against
+their ages (using DANCe data and stars in Wright et al 2015)
+
+
+
+pmfile.pro
+- Writes data for runaway stars to a file
+
+
+
+pmfutures_file.pro
+- Writes data for positions of stars at future times to a file using
+data from DANCe proper motion survey
+
+
+
+pmfutures_multi.pro
+- Creates plots of the distribution of stars at different times in the
+future (or past) using the proper motion data from the DANCe survey.
+The default is +/- 1Myr, +/- 2Myr, and +/- 3Myr, creating 6 plots
+
+
+
+pmfutures.pro
+- Creates a plot of the distribution of stars at a specified time in
+the past (or future) using the proper motion data from the DANCe survey
+
+
+pmhist_multi.pro
+- Using DANCe data, creates histograms of the ra proper motion, the
+dec proper motion, and the total proper motion. Can be used for all
+stars in the DANCe survey, or just OB stars
+
+
+
+pmhist.pro
+- Creates a histogram of either ra proper motion, dec proper motion,
+or total proper motion for stars in DANCe survey (or just OB stars
+in DANCe survey)
+
+
+pmvaryhist_multi.pro
+- For +/- 1Myr, +/- 2Myr, and +/- 3Myr, creates a histogram of the
+size of Cyg OB2 calculated by using a Monte Carlos simulation for the
+proper motion velocities of the stars in Cyg OB2
+
+
+
+pmvaryhist.pro
+- For a specified age, creates a histogram of the size of Cyg OB2
+calculated by using a Monte Carlos simulation for the proper motion
+velocities of the stars in Cyg OB2
+
+
+
+pmvary.pro
+- Runs a Monte Carlo simulation for the expanded size of Cyg OB2 (in
+the past or future) by randomly assigning each star in the DANCe survey
+a proper motion anywhere within the allowed values (i.e.
+pm in [pm-pm_error,pm+pm_error]) 
+
+
+
+sne_multi.pro
+- Shows the cavity in Cyg OB2 at 6 different wavelenghts (HI, H2,
+1420 MHz continuum, 5.8um, 8um, and 24um)
+
+
+
+stromgren.pro
+- Calculates the number of ionizing photons from radius and electron
+density for an HII region
+
+
+
+v3d.pro
+- Calculates the three dimensional velocities of stars in both
+the DANCe survey (Wright et al 2016) and the radial velocity
+survey (Kiminki 2007)
+
+
+
+vel_frame.pro
+- Used to convert radial velocity frames (specifically, from VHelio
+to VLSR)
+
+
+
+vmap3d.pro
+- Creates a 3D map of the velocities of Cyg OB2's OB stars
+
+
+
+vstats.pro
+- Prints out stats about the velocities in Cyg OB2. Note, these
+only include the 2016 DANCe survey data, not the GAIA data. It will
+soon be obsolete

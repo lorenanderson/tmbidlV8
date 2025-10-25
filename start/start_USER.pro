@@ -29,6 +29,8 @@ pro start_USER,filename,data_points=data_points,help=help
 ;      04jul2013 tmb - added data_points keyword
 ;                      now has 4096 points as default
 ; V7.1 06jul2013 tmb - created this dummy .pro based on start_GENERIC
+; V8.0 07jun2016 tmb - hacked for DanR stating with 1.2 m CO data
+;
 ;-
 ;
 on_error,!debug ? 0 : 2
@@ -36,7 +38,8 @@ on_ioerror, fault
 compile_opt idl2      ; all integers are 32bit longwords by default
 ;
 if  keyword_set(help) then begin & get_help,'start_USER' & return & endif
-if ~Keyword_Set(data_points) then data_points=4096
+;if ~Keyword_Set(data_points) then data_points=4096
+if ~Keyword_Set(data_points) then data_points=256
 if n_params() eq 0 then filename=''
 ;
 print
@@ -82,7 +85,7 @@ print
                   endif
 ;
 print,'============================================================================'
-print,'===>>> Please replace this dummy file ".../tmbidl/v7.1/start/start_USER.pro"'
+print,'===>>> Please replace this dummy file ".../tmbidlV8/start/start_USER.pro"'
 print,'       with what you want to do !!!'
 print,'============================================================================'
 print

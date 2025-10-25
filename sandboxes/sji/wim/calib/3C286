@@ -1,0 +1,152 @@
+;==============================================================
+; Batch script to plot flux density vs freq for 3C286
+;
+; REVISION HISTORY
+; sji - 07/13/2023  created
+; sji - 07/19/2023  use read_table.pro to fetch TMB's Tc.dat
+; sji - 07/21/2023  added tmb & dsb suggested plots
+;
+;==============================================================
+;
+; fetch Tc.dat as data structure, should have 256 elements
+file='/mnt/drang/idl/tmbidlV8/sandboxes/sji/wim/calib/Tc.dat'
+data=' '
+read_table,file,data=data,/silent
+;
+; create arrays for the necessary values w/ *ALL* XX & YY data
+;
+; Tcont
+Tcont=fltarr(256)
+for i=0,255 do begin & Tcont[i] = data[i].(5) & endfor
+;
+; Freq
+Freq=fltarr(256)
+for i=0,255 do begin & Freq[i] = data[i].(7) & endfor
+;
+; GBT Flux
+S_gbt=fltarr(256)
+for i=0,255 do begin & S_gbt[i] = data[i].(8) & endfor
+;
+; Ott Flux, using Fig 5 in 1994A&A paper
+S_ott=fltarr(256)
+for i=0,255 do begin & S_ott[i] = data[i].(9) & endfor
+;
+; Ratio of S_gbt/S_ott
+ratio=fltarr(256)
+for i=0,255 do begin & ratio[i] = data[i].(10) & endfor
+;
+; Plot of Freq vs Ratio
+xrange=[3.8,8.0] & yrange=[0,5]
+;flux_ratio = scatterplot(Freq,ratio,xrange=xrange,yrange=yrange, $
+;symbol='+',sym_size=0.8)
+;
+;
+; separate arrays into XX & YY for the 6/7 & 8/9 pairs
+;
+; Tcont's (abbrev as Tc)
+TcXX1=fltarr(64)
+TcYY1=fltarr(64)
+TcXX2=fltarr(64)
+TcYY2=fltarr(64)
+for i=0,127,2   do begin & TcXX1[i/2.] = Tcont[i] & endfor
+for i=1,127,2   do begin & TcYY1[i/2.] = Tcont[i] & endfor
+for i=128,255,2 do begin & TcXX2[(i-128)/2.] = Tcont[i] & endfor
+for i=129,255,2 do begin & TcYY2[(i-128)/2.] = Tcont[i] & endfor
+;if array_equal(TcXX1,TcXX2) then print,'True'
+;if array_equal(TcYY1,TcYY2) then print,'True'
+;
+; Freq's (abbrev as Fq)
+FqXX=fltarr(64)
+FqYY=fltarr(64)
+for i=0,127,2   do begin & FqXX[i/2.] = Freq[i] & endfor
+for i=1,127,2   do begin & FqYY[i/2.] = Freq[i] & endfor
+;if array_equal(FqXX,FqYY) then print,'True'
+;
+; GBT Fluxes (abbrev as Sg)
+SgXX1=fltarr(64)
+SgYY1=fltarr(64)
+SgXX2=fltarr(64)
+SgYY2=fltarr(64)
+for i=0,127,2   do begin & SgXX1[i/2.] = S_gbt[i] & endfor
+for i=1,127,2   do begin & SgYY1[i/2.] = S_gbt[i] & endfor
+for i=128,255,2 do begin & SgXX2[(i-128)/2.] = S_gbt[i] & endfor
+for i=129,255,2 do begin & SgYY2[(i-128)/2.] = S_gbt[i] & endfor
+;if array_equal(SgXX1,SgXX2) then print,'True'
+;if array_equal(SgYY1,SgYY2) then print,'True'
+;
+; Ott Fluxes (abbrev as So)
+SoXX=fltarr(64)
+SoYY=fltarr(64)
+for i=0,127,2   do begin & SoXX[i/2.] = S_ott[i] & endfor
+for i=1,127,2   do begin & SoYY[i/2.] = S_ott[i] & endfor
+;if array_equal(SoXX,SoYY) then print,'True'
+;
+; Flux Ratios (abbrev as Rat)
+RatXX1=fltarr(64)
+RatYY1=fltarr(64)
+RatXX2=fltarr(64)
+RatYY2=fltarr(64)
+for i=0,127,2   do begin & RatXX1[i/2.] = ratio[i] & endfor
+for i=1,127,2   do begin & RatYY1[i/2.] = ratio[i] & endfor
+for i=128,255,2 do begin & RatXX2[(i-128)/2.] = ratio[i] & endfor
+for i=129,255,2 do begin & RatYY2[(i-128)/2.] = ratio[i] & endfor
+;if array_equal(RatXX1,RatXX2) then print,'True'
+;if array_equal(RatYY1,RatYY2) then print,'True'
+;
+;
+; dsb suggested plots
+;
+; pol XX for On-Off pair 6/7
+xrange = [0.50,1.00] & yrange = [0.70,1.20]
+xtitle = 'log$_{10}$(Rest Frequency [$\nu_{0} /$ GHz])'
+ytitle = 'log$_{10}$(Flux Density [S / Jy]'
+;data1 = scatterplot(alog10(FqXX),alog10(SgXX1),symbol='o',sym_filled=1,sym_size=0.8, $
+; xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+;expt1 = plot(alog10(FqXX),alog10(SoXX),color='black',linestyle=2, $
+; thick=1.5,/overplot)
+;text1 = text(300,400,'3C286 On/Off pair 1 XX pol',/device,target=data1,font_size=14)
+;
+; pol YY for On-Off pair 6/7
+;data2 = scatterplot(alog10(FqYY),alog10(SgYY1),symbol='o',sym_filled=1,sym_size=0.8, $
+; xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+;expt2 = plot(alog10(FqYY),alog10(SoYY),color='black',linestyle=2, $
+; thick=1.5,/overplot)
+;text2 = text(300,400,'3C286 On/Off pair 1 YY pol',/device,target=data2,font_size=14)
+;
+; pol XX for On-Off pair 8/9
+;data3 = scatterplot(alog10(FqXX),alog10(SgXX2),symbol='o',sym_filled=1,sym_size=0.8, $
+; xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+;expt3 = plot(alog10(FqXX),alog10(SoXX),color='black',linestyle=2, $
+; thick=1.5,/overplot)
+;text3 = text(300,400,'3C286 On/Off pair 2 XX pol',/device,target=data3,font_size=14)
+;
+; pol YY for On-Off pair 8/9
+;data4 = scatterplot(alog10(FqYY),alog10(SgYY2),symbol='o',sym_filled=1,sym_size=0.8, $
+; xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+;expt4 = plot(alog10(FqYY),alog10(SoYY),color='black',linestyle=2, $
+; thick=1.5,/overplot)
+;text4 = text(300,400,'3C286 On/Off pair 2 YY pol',/device,target=data4,font_size=14)
+;
+;
+; tmb suggested plots
+;
+; ratio vs freq for On-Off pair 6/7
+xrange = [3.7,8.0] & yrange = [0.6,2.0]
+xtitle = 'Rest Frequency [GHz]'
+ytitle = 'Ratio of S$_{GBT}$ / S$_{OTT}$'
+XXratio1 = scatterplot(FqXX,RatXX1,symbol='o',sym_filled=1,sym_size=0.7, $
+ xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+YYratio1 = scatterplot(FqYY,RatYY1,symbol='s',sym_filled=0,sym_size=0.9,/overplot)
+text1 = text(250,400,'3C286 Flux Ratios for On-Off pair 1',/device, $
+ target=XXratio1,font_size=14)
+;
+; ratio vs freq for On-Off pair 8/9
+xrange = [3.7,8.0] & yrange = [0.6,2.0]
+xtitle = 'Rest Frequency [GHz]'
+ytitle = 'Ratio of S$_{GBT}$ / S$_{OTT}$'
+XXratio2 = scatterplot(FqXX,RatXX2,symbol='o',sym_filled=1,sym_size=0.7, $
+ xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=13)
+YYratio2 = scatterplot(FqYY,RatYY2,symbol='s',sym_filled=0,sym_size=0.9,/overplot)
+text1 = text(250,400,'3C286 Flux Ratios for On-Off pair 2',/device, $
+ target=XXratio2,font_size=14)
+;

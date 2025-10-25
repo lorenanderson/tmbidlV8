@@ -118,8 +118,10 @@ case ftype of
 endcase
 ;
 type='ONLINE'
-file='../data/line/Ldata.tmbidl'
+;file='../data/line/Ldata.tmbidl'
+file='/data/gbt/vegas/tmbidl/Ldata_14B_431_05_acs.tmbidl'
 attach,type,file
+;
 type='OFFLINE'
 file='../data/continuum/Cdata.tmbidl'
 attach,type,file

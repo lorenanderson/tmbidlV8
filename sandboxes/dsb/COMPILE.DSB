@@ -1,0 +1,33 @@
+;
+; DSB stuff 
+;
+; Include in TMBIDL via:  @../../sandboxes/dsb/COMPILE.DSB
+;
+; install packages
+; package,/help
+;
+; pros to compile
+;.compile ../../sandboxes/dsb/textable.pro
+.compile ../../sandboxes/dsb/printoff.pro
+.compile ../../sandboxes/dsb/tcjavg.pro
+.compile ../../sandboxes/dsb/dotcj.pro
+;.compile ../../sandboxes/dsb/wham.pro
+;.compile ../../sandboxes/dsb/bam.pro
+;.compile ../../sandboxes/dsb/he4Area.pro
+;.compile ../../sandboxes/dsb/he4Fit.pro
+;.compile ../../sandboxes/dsb/shiftAve.pro
+.compile ../../sandboxes/dsb/he3ShiftAve.pro
+;.compile ../../sandboxes/dsb/shiftPlot.pro
+;.compile ../../sandboxes/dsb/he3ShiftPlot.pro
+.compile ../../sandboxes/dsb/cmapvgps.pro
+.compile ../../sandboxes/dsb/spidercontour.pro
+.compile ../../sandboxes/dsb/gaussModelNoise.pro
+;.compile ../../sandboxes/dsb/accum.pro
+.compile ../../sandboxes/dsb/writeSpectrum.pro
+.compile ../../sandboxes/dsb/interprrl_rvsys.pro
+.compile ../../sandboxes/dsb/he3Spectra.pro
+
+;define rec for he4Fit.pro
+rec = {he4Data, tH:findgen(8), tHSig:findgen(8), wH:findgen(8), wHSig:findgen(8), cH:findgen(8), cHSig:findgen(8), tHe:findgen(8), tHeSig:findgen(8), wHe:findgen(8), wHeSig:findgen(8), cHe:findgen(8), cHeSig:findgen(8), areaH:findgen(8), areaHSig:findgen(8), areaHe:findgen(8), areaHeSig:findgen(8), y:findgen(8), ySig:findgen(8)}
+
+

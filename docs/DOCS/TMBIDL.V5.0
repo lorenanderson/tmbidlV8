@@ -1,0 +1,298 @@
+=====================================================================
+  TMBIDL  v5.0        CHANGES AND ENHANCEMENTS
+=====================================================================
+
+v5.0 is the synthesis of all the IDL code for single dish telescopes
+written by TMB.  It is built to be able to handle in a seamless way
+any of a wide variety of input single dish telescope data.  The
+sturcture of TMBIDL has been tweaked so that implementing new data
+sources should be far more straightforward than has been the case in
+the past.
+
+TMBIDL now has all the explicit .compile statements in a single
+generic file: COMPILE.TMBIDL.V5.0 which is invoked by STARTUP.IDL.V5.0
+which in turn is defined as the IDL_STARTUP file by TMBIDL.INIT.V5.0
+
+As usual the entire package is started by an alias:
+alias inittmbidl "cd /idl/idl/v5.0/ ; source TMBIDL.INIT.V5.0; idlde"
+You need to tailor your local alias to suit.  I usually run in 'idl'
+mode when reducing data and in 'idlde' when debugging.
+
+TMBIDL.INIT.V5.0 establishes the IDL_PATH search hierarchy and so it
+must be modified as one adds new data sources and their ideosyncratic
+.pro files should then reside in new directories.
+
+START.pro is the filter for the various ideosyncratic telescope 
+startup procedures:
+===================================================================
+Syntax: start,telescope_no OR start,"telescope_name",data_file_name
+===================================================================
+menu:
+      (0) none  : Generic package: prompts for !data_points
+      (1) 140ft : NRAO 140-FT UniPops NSAVE data 
+      (2) GBT   : GBT 3-Helium data
+      (3) GRS   : BU-FCRAO GRS data 
+      (4) BOZO  : Arecibo 3-Helium data 
+      (5) CUSTOM: Special Configuration
+      (6) MPI   : MPIfR 100m (not yet implemented)
+-------------------------------------------------------------------
+If no input: prompts for the data source telescope and filename
+   "    "    prompts with a menu
+         
+   ==> Can specify TELESCOPE with either integer or string
+                       
+       start,'140ft'
+       start,1        BOTH these commands do the same thing 
+-------------------------------------------------------------------
+
+Now need to define the TMBIDL data structure {tmbidl_data} with: 
+;
+@tmbidl_header_v5.0
+;
+This is a modified form of the original {gbt_data} structure but with
+tweaked header info to deal with UniPops data, Continuum data, new
+y-axis scaling information, and a smaller !b[0].header variable.  This
+modified header nonetheless has same 1024 byte size and so is
+compatible with all versions of this package.  This was done by using
+the space in the original 'history' variable which was defined as
+history:bytarr(552) which is now defined as history:bytarr(400).  Thus
+for backwards compatibility all future additions to the header will be
+CHARACTERS and so FLOATS will need to be converted.
+
+The basic {tmbidl_data} structure is then created in each individual
+manifestation of TMBIDL in the, e.g., start_CUSTOM.pro, which has the
+code:
+
+!data_points=4096  ; 3-Helium default
+!nchan=!data_points 
+;
+@tmbidl_header_v5.0    ; define {tmbidl_header} with tweaked header info
+;Now that we know !data_points define the complete data structure
+tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
+@GLOBALS.V5.0  
+
+This now makes it clear where the !data_points are defined.  Keeping 
+the header structure separate also adds to clarity.
+
+=====================================================================================
+
+V5.0 has changed the manner in which colors are handled.  
+See ../v5.0/DOCS/COLORS.V5.0
+
+=====================================================================================
+
+=====================================================================================
+
+V5.0 has a new, better suite of CONTINUUM data reduction commands.
+See ../v5.0/DOCS/CONTINUUM
+
+=====================================================================================
+X-axis Switching has now, I think, finally been done correctly and smoothly
+=====================================================================================
+
+CHAN FREQ VELO now smoothly (and, I think, correctly) switch
+seamlessly between themselves.  All other routines, especially
+baseline and gaussian fits now work in all x-axis modes.  These 3
+commands now take an optional input parameter, e.g.:
+;+
+; NAME:
+;       FREQ
+;
+;   freq.pro  sets system flag to display FREQUENCY on x-axis
+;   --------  spectral LINE mode only
+;
+;      Syntax: freq,flag  flag = NONE or 0 => displays current !x.range
+;      =================       = 1         => displays inner 90%  
+;                             else         => displays entire x-axis 
+;                              
+; V5.0 July 2007 
+
+So the DEFAULT is to switch x-axis and retain the current x-axis plot
+range. 
+
+ALL the x-axis mode commands: CHAN FREQ VELO ELXX AZXX RAXX DECX VGRS
+CHANGED so that y-axis scaling remains in place whatever it might be.
+Had been setting to min,max of entire data array.
+
+=====================================================================================
+
+V5.0 now has the ability to store and recover baseline and gaussian
+fit information that is attached to a single spectrum in the header
+variable !b[0].history  
+See ../v5.0/DOCS/HISTORY.V5.0
+
+=====================================================================================
+
+Here is what is currently being stored. !b[0].history is 400 bytes max.
+
+182 12 CHAN  3
+  1250  1554  1766  1937  2091  2500
+ 2
+    0.8610  1655.7712   100.9526
+    0.6512  2014.8418    89.6156
+
+    0.0201     1.1539     2.7173
+    0.0214     1.4406     3.4300
+
+
+In order these things are:
+
+number of bytes in this history = 182
+nfit=12
+units of NREGIONS = channels  (can store in any valid def_xaxis.pro mode
+nrset=3
+NREGIONS=  1250  1554  1766  1937  2091  2500
+ngauss=3
+Gauss1   peak center fwhm
+Gauss2    "     "     "
+sigmas1
+sigmas2
+
+this example used less than half (45%) of 'history'
+
+-----------------------------------------------------------------------
+
+=====================================================================================
+=====================================================================================
+-----------------------------------------------------------------------
+;+
+; NAME:
+;       heget
+;
+;   heget  fetch data in an NSAVE in a special way
+;   -----  to be used for ideosyncratic data analysis
+;          and so is expected to be modified early and often
+;            ----------------------------------------------------
+;            Syntax: heget,n_save_location_to_fetch,overplot_flag
+;            ----------------------------------------------------
+;
+;  V5.0 July 2007
+------------------------------------------------------------------------
+
+'heget' is being used to study the pseudo-line just to the right of 3He+
+
+-----------------------------------------------------------------------
+;+
+; NAME:
+;       WRAP 
+;
+;   wrap.pro   slide the !b[0] spectrum by #_channels via IDL SLIDE 
+;   --------   #_channels < 0 wraps left, obviously! 
+;              #_channels at appropriate end of spectrum set to 0  
+;              since IDL SLIDE wraps the data 
+;
+;              if reshow_flag set to *any* number then RESHOW
+;            
+;              Syntax: wrap,#_channels[,reshow_flag]
+;              =====================================
+;
+; V5.0 July 2007
+;-
+-----------------------------------------------------------------------
+and because i do this typo at least twice an hour:
+-----------------------------------------------------------------------
+;+
+;   tellstack.pro   synonym for 'tellstk'
+;   -------------
+; V5.0 July 2007            
+;-
+=====================================================================================
+and for symmetry:
+-----------------------------------------------------------------------
+;+
+; NAME
+;     CLEARSTACK
+;
+;  clearstack.pro   synonym for 'clrstk'
+;  --------------
+; V5.0 July 2007
+;-
+=====================================================================================
+=====================================================================================
+
+V5.0 now has a completely general way to store and recover arbitrary,
+user-defined information in under-defined external files.
+
+See ARCHIVE.V5.0
+
+=====================================================================================
+=====================================================================================
+
+V5.0 now stores information about the Y-axis units and Y-axis types in the
+header variables !b[0].yunitgs and !b[0].ytype  These are used by SHOW and RESHOW
+to display the correct axis type and units.  Procedures such as MK and UNMK change
+these variables accordingly.
+
+See YAXIS.V5.0
+
+=====================================================================================
+=====================================================================================
+Added a new system variable:  !batch  and two procedures: 'batchon' and 'batchoff'
+
+From now on will write procedures that need to be run in both interactive and
+batch mode with 'print' statements that test whether or not !batch=1.  If true
+then procedure will run silently.  This was the original intent of !flag and
+!verbose Booleans but this has gotten out of hand as it turns out that one
+really needs 2 or 3 of these since sometimes in batch mode you still want
+some printed output....
+
+
+=====================================================================================
+TWEAKS TO EXISTING PROCEDURES and some NEW pro's
+=====================================================================================
+
+SELECT & SELECTNS we modified to handle line_type searches better. 
+on can now search on an arbitrary string, not just ON or OFF.
+
+............................................................................
+Various routines were written to deal with UniPops NSAVE data which
+archives the 140 FOOT 3He project.
+
+archive.pro  uni2tmb.pro  unipops.pro
+
+archive does the real job.  the other two are preliminary and not to be used.
+..............................................................................
+
+Renamed GBTSAVE and GBTRESTORE to TMBSAVE and TMBRESTORE
+These invoke the IDL SAVE RESTORE procedures.  New name is better for TMBIDL IMHO.
+..............................................................................
+
+Wrote a modification for gg.pro that overplots the data within bgauss, egauss
+in a different color, !yellow, so you can instantly see what region you fitted.
+(TMB finally learned something from GBTIDL.)  Continued on to tweak this to make
+gg.pro more visible: GMODEL line is thicker as is the !yellow fit region and the
+RESIDUAL is only plotted over the fitted region. 
+
+Decided not to modify g.pro.
+..............................................................................
+
+=====================================================================================
+*******  October 2007: modified CONTINUUM package to deal with continuum data with
+         different number of data points.  That is, dealing with multiple continuum
+         =========
+         observing modes such as TCJ, TCJ2, Peak, etc.
+
+This required adding three variables to the {tmbidl_data} header.  New definition
+is:  @tmbidl_header_v5.1
+
+;  V5.1 October 2007  additions for continuum data reduction:
+;
+;  1. Added c_pts to store the number of continuum data points in this record
+;  2. Added proc_id to give a string identification of the observing procedure
+;     used to get these data.  Originally for continuum, e.g. TCJ, TCJ2, PEAK
+;     but can be for any procedure
+;  3. Added s_pts to store the number of spectral line data points actually
+;     in the spectrum
+;  4. History string is again smaller(now is 384 bytes) but still 1024 bytes
+
+For further information about Continuum V5.1 changes see CONTINUUM.V5.0
+=====================================================================================
+
+
+
+
+
+
+HDR  Want to modify HDR to invoke HDR_LINE, HDR_CONTINUUM, and HDR_GRS 
+automatically.  This is a work in progress...
+

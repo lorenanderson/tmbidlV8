@@ -1,0 +1,630 @@
+\documentclass[12pt]{article} 
+\usepackage{graphicx}
+\usepackage[margin=1.0in]{geometry} 
+\usepackage{mathtools}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{commath}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{verbatimbox}
+%\onehalfspacing
+\allowdisplaybreaks
+
+\newcommand{\vect}[1]{\boldsymbol{\mathbf{#1}}}
+\newcommand{\avg}[1]{\langle #1 \rangle}
+\newcommand{\curlyM}{\mathcal{M}}
+
+\input /home/twenger/docs/LaTeX-macros.tex
+
+\begin{document}
+
+\begin{centering}
+\textbf{\hi Models Startup Guide} \\
+For use of the IDL \hi modeling package on GLaDOS \\
+Trey Wenger, \url{tvw2pu@virginia.edu} \\
+Tom Bania, \url{bania@bu.edu} \\
+22 April 2015 \\
+\end{centering}
+
+\begin{abstract}
+  \hi observations and modeling is a powerful science in the study of
+  Galactic structure. This modeling package is a generic tool which
+  allows students and researchers to experiment with \hi models and
+  generate synthetic observations of structure in the Galaxy. Users
+  can vary the \hi distribution in the Galaxy, the properties of
+  Galactic \hi clouds, the Galactic rotation curve, the resolution of
+  their observations. This guide offers basic information about the
+  contents of the package, the proper way to use it, and examples for
+  each procedure. The guide starts with the fundamentals of properties
+  of Galactic \hi clouds and builds up to creating synthetic
+  \(\ell-v\) maps of the Galactic disk.
+\end{abstract}
+
+\tableofcontents
+
+\clearpage
+
+\section{Introduction to the IDL Routines}
+
+This IDL package contains a dozen or so routines. Several of the
+routines are used ``behind the scenes'' and are not discussed here.
+This section introduces the core routines, describes the proper way
+to use them, and places them in the context of the full package.
+
+\textbf{Please note: information on the syntax and functionality of
+each procedure can be found by giving the \texttt{help} keyword:}
+\begin{verbnobox}[\footnotesize]
+IDL> procedure_name, /help
+\end{verbnobox}
+
+\subsection{\texttt{makegclouds.pro}}
+
+If we're modeling \hi clouds in the Milky Way, we need a way to create
+Milky Way \hi clouds. That is where \texttt{makegclouds.pro} comes in.
+This procedure allows you to create \hi ``clouds'' along your line of
+sight. To understand what it does, execute the following two commands
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds={}
+IDL> makegclouds, gclouds=mygclouds
+\end{verbnobox}
+at the IDL prompt. You will see a plotting window open with the title
+``Face on Galaxy'' like Figure~\ref{fig:makegclouds}.  
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.60\textwidth]{galacticmap.png}
+  \caption{Face on view of the Milky Way from \texttt{makegclouds}.}
+  \label{fig:makegclouds}
+\end{figure}
+This is our face on view of the Milky Way, where the Sun is located at
+the point ``Sun,'' and the Galactic Center is located at the point
+``GC.'' The dashed lines indicate the directions of \(\ell = 0^\circ,
+90^\circ, 180^\circ, \text{and}\,270^\circ\). The prompt will ask if
+you want to assign clouds with the mouse or by distance. (If you want
+to assign clouds by distance, you must also pass a value for
+\texttt{lgal}. This is discussed later.) For now, select ``mouse'' by
+pushing the ``m'' key. You will now be given control to click on the
+plotting window display. Click somewhere on the display and a dot will
+appear - this is where your new cloud will go. The prompt will now ask
+you to enter the properties of this cloud: diameter, density, spin
+temperature, and velocity dispersion. Once you enter all of the
+properties of the cloud, the dot on the Galactic image will change to
+a circle with a diameter equal to the size of the cloud you
+entered. The IDL prompt will then ask if you want to make another
+cloud. Hitting the ``y'' key will cycle you through this prompt once
+more. Hitting ``n'' will return you to the IDL prompt.
+
+Now that we've created the clouds, where did they go? This is why we
+created \texttt{mygclouds}. The first command we executed created an
+empty \textit{structure} called \texttt{mygclouds}. Then,
+\texttt{makegclouds} filled that structure with the information about
+the cloud(s) we created. Check it out
+\begin{verbnobox}[\footnotesize]
+IDL> print, mygclouds
+{-7.4461535 1.6615387 500.00000 40.000000 15.000000 3.0000000}
+\end{verbnobox}
+This is what you should see if you created only one cloud. These are
+the properties of the cloud I created, listed as
+\begin{verbnobox}[\footnotesize]
+{xposition yposition diameter density temperature dispersion}
+\end{verbnobox}
+and you can access these properties via
+\begin{verbnobox}[\footnotesize]
+IDL> print, mygclouds[0].x
+-7.4461535
+IDL> print, mygclouds[0].y
+1.6615387
+IDL> print, mygclouds[0].size
+500.00000
+IDL> print, mygclouds[0].den
+40.000000
+IDL> print, mygclouds[0].temp
+15.000000
+IDL> print, mygclouds[0].sigma
+3.0000000
+\end{verbnobox}
+If you created several clouds, you'll see something like
+\begin{verbnobox}[\footnotesize]
+IDL> print, mygclouds
+{-6.4615381 4.3076927 500.00000 40.000000 50.000000 2.0000000}{
+ 9.1076933  2.7692311 200.00000 30.000000 5.0000000 20.000000}
+\end{verbnobox}
+and you can access each cloud from the array \texttt{mygclouds} via
+\begin{verbnobox}[\footnotesize]
+IDL> print, mygclouds[0]
+{-6.4615381 4.3076927 500.00000 40.000000 50.000000 2.0000000}
+IDL> print, mygclouds[1]
+{9.1076933  2.7692311 200.00000 30.000000 5.0000000 20.000000}
+\end{verbnobox}
+
+The \texttt{gclouds} keyword can take as an input an array of these
+cloud structures as well. In the last example, we passed an empty
+structure to \texttt{makegclouds} and it filled that structure with
+the clouds we created. Now that we've created \texttt{mygclouds}, let's
+pass it to \texttt{makegclouds} and see what happens. Let's erase
+the screen, make sure our array is still filled, and execute the
+procedure:
+\begin{verbnobox}[\footnotesize]
+IDL> erase
+IDL> print, mygclouds
+{-6.4615381 4.3076927 500.00000 40.000000 50.000000 2.0000000}{
+ 9.1076933  2.7692311 200.00000 30.000000 5.0000000 20.000000}
+IDL> makegclouds, gclouds=mygclouds
+\end{verbnobox}
+Now you were not prompted to create clouds because it just used the
+clouds that existed in \texttt{mygclouds}. The plotting display is 
+updated with these clouds. This will be how clouds are passed between
+the upcoming procedures. You can also create new clouds directly into
+the structure in case you don't wish to go through the prompts. To do
+so, we must first copy the \texttt{gcloud} structure:
+\begin{verbnobox}[\footnotesize]
+IDL> gcloud_struct = {gcloud, x:0.d, y:0.d, size:0.d, den:0.d, temp:0.d, $
+                      sigma:0.d}
+\end{verbnobox}
+Now we need to create some \texttt{gclouds}. Let's create two clouds.
+There are two ways you can do it, both of the following statements
+produce the same array:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = [{gcloud, x:2, y:-2, size:250., den:20., temp:40., sigma:5.}, $
+                  {gcloud, x:1, y:-5, size:350., den:25., temp:45., sigma:10.}]
+IDL> mygclouds = [{gcloud, 2, -2, 250, 20., 40., 5.}, $
+                  {gcloud, 1, -5, 350., 25., 45., 10.}]
+\end{verbnobox}
+Now we can execute \texttt{makegclouds} with these clouds:
+\begin{verbnobox}[\footnotesize]
+IDL> makegclouds, gclouds=mygclouds
+\end{verbnobox}
+
+Another way to use \texttt{makegclouds} is to pass it an \texttt{lgal}
+keyword and assign the clouds by distance. Give that a try:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> makegclouds, gclouds=mygclouds, lgal=60.
+\end{verbnobox}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.60\textwidth]{galacticmaplos.png}
+  \caption{Face on view of the Milky Way from \texttt{makegclouds} with
+    the \texttt{lgal} keyword.}
+  \label{fig:makegcloudslos}
+\end{figure}
+Now the plotting window is drawn with this line of sight indicated as
+a solid line like that shown in Figure~\ref{fig:makegcloudslos}. Press
+the ``d'' key to assign clouds by distance, then enter the properties
+of this cloud: distance, diameter, density, spin temperature, and
+velocity dispersion. The cloud is the placed at the chosen distance
+along this line of sight.
+
+Finally, we can create a homogeneous disk and/or spiral arm model in
+the disk of the Galaxy as the source of clouds. To see this in
+action, do
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> makegclouds, /model, /noclouds, gclouds=mygclouds
+IDL> print, mygclouds
+{0.0000000 0.0000000 24000.000 0.40000001 110.00000 5.0000000}
+\end{verbnobox}
+The \texttt{model} keyword includes the default homogeneous disk model
+and the \texttt{noclouds} keyword prevents the prompt asking the user
+to input more clouds. You can also set the parameters of the
+homogeneous disk instead of using the default. The parameters are spin
+temperature, density, and velocity dispersion (in this order) and are
+set by
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> mymodel = [120., 30., 5.]
+IDL> makegclouds, model=mymodel, /noclouds, gclouds=mygclouds
+IDL> print, mygclouds
+{0.0000000 0.0000000 24000.000 30.000000 120.00000 5.0000000}
+\end{verbnobox}
+If you do not supply the \texttt{noclouds} keyword, you will be
+prompted to create more clouds in the usual way, and these will be
+superimposed upon the homogeneous disk.
+
+The \texttt{smodel} keyword imposes a bulge and spiral arm model \hi
+distribution upon the disk.  Give it a try with the defaults, but
+notice that you \textbf{must} also supply an \texttt{lgal} keyword
+since the location of the clouds will depend on where you're looking:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> makegclouds, /smodel, /noclouds, lgal=10., gclouds=mygclouds
+IDL> print, mygclouds
+{ 1.4572880 0.25646436 5219.4009 1.0000000 40.000000 5.0000000}{
+1.8797672 -2.2317383 500.00000 1.0000000 40.000000 5.0000000}{
+0.66659862 4.6763577 500.00000 1.0000000 40.000000 5.0000000}{
+3.2298183 -9.5283499 500.00000 1.0000000 40.000000 5.0000000}{
+2.3701952 -4.8031521 500.00000 1.0000000 40.000000 5.0000000}
+\end{verbnobox}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.60\textwidth]{galacticmapmodels.png}
+  \caption{Face on view of the Milky Way from \texttt{makegclouds} with
+    the \texttt{model} and \texttt{smodel} keywords.}
+  \label{fig:makegcloudsmodels}
+\end{figure}
+Now you see the spiral pattern on the plotting window, and the circles
+indicate the location of clouds within the spiral arms along that line
+of sight. You can set the properties of the
+spiral model in a similar way as the homogeneous disk model - the
+parameters are spin temperature, density, velocity dispersion, number
+of arms, Galactocentric radius where the arms begin, Galactic azimuth
+of the first arm (other arms are symmetric), pitch angle of the arms,
+and the number of turns of the arms. The parameters are supplied in
+this order:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> mysmodel = [120., 30., 5., 4., 2., 10., 12., 2.]
+IDL> makegclouds, smodel=mysmodel, /noclouds, lgal=10., gclouds=mygclouds
+\end{verbnobox}
+If you are only interested in changing the \hi properties and not
+the spiral arm pattern properties, you can just pass the first three
+parameters to \texttt{smodel}:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> mysmodel = [120., 30., 5.]
+IDL> makegclouds, smodel=mysmodel, /noclouds, lgal=10., gclouds=mygclouds
+\end{verbnobox}
+You can also combine a homogeneous disk with a spiral arm pattern:
+\begin{verbnobox}[\footnotesize]
+IDL> mygclouds = {}
+IDL> makegclouds, /model, /smodel, /noclouds, lgal=10., gclouds=mygclouds
+\end{verbnobox}
+This model is shown in Figure~\ref{fig:makegcloudsmodels}.
+
+Now you know how the package creates clouds. You will probably never
+interact with this procedure directly, but it will be called upon
+within the other procedures.
+
+\subsection{\texttt{vlos.pro}}
+
+For models of Galactic structure, we may wish to assign discrete
+velocities to our clouds. In the Milky Way, these velocities may be
+informed by models of Galactic rotation, the so-called Galactic
+Rotation Curve. The \texttt{vlos.pro} procedure takes a Galactic
+longitude and calculates the velocity an object would have if it were
+located at different distances along the line of sight. Give it 
+a try
+\begin{verbnobox}[\footnotesize]
+IDL> lgal=30.
+IDL> vlos, lgal
+\end{verbnobox}
+A figure will appear in a pane titled ``Line of Sight Rotation Curve''
+and shows the local standard of rest (LSR) velocity versus distance
+along this line of sight. The default rotation curve model is that
+of Brandt. It can be changed using the \texttt{curve} keyword, or
+by using the \texttt{multi} keyword to show all three options:
+\begin{verbnobox}[\footnotesize]
+IDL> lgal=30.
+IDL> vlos, lgal, /multi
+\end{verbnobox}
+This Figure is also shown in Figure~\ref{fig:vlos}. Notice that the
+McClure-Griffiths curve is only defined in a small region of the
+Galaxy.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1.0\textwidth]{vlos.png}
+  \caption{Output from \texttt{vlos} with the \texttt{multi} keyword.}
+  \label{fig:vlos}
+\end{figure}
+
+The output from this procedure is captured by other keywords that I
+won't describe here. This information is fed in to the remaining 
+procedures described below.
+
+\subsection{\texttt{los.pro}}
+
+Now that we have created some clouds and seen how we can assign
+velocities to these clouds, let's generate the cloud distribution
+along our line of sight. This is the last step before we can use the
+equations of radiative transfer to determine what the spectrum along
+this line of sight will look like. The \texttt{los.pro} procedure is a
+wrapper of \texttt{makegclouds} and \texttt{vlos} which generates the
+cloud distribution along the line of sight. To create a single cloud,
+pass as arguments the distance (kpc), velocity (km/s), diameter (pc),
+density (cm\(^{-3}\)), temperature (K), and velocity dispersion (km/s)
+of the cloud to \texttt{los}:
+\begin{verbnobox}[\footnotesize]
+IDL> myclouds = {}
+IDL> los, 5., 10., 250., 10., 10., 5., clouds=myclouds
+IDL> print, myclouds
+{5.0000000 10.000000 250.00000 10.000000 10.000000 5.0000000}
+\end{verbnobox}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.80\textwidth]{los.png}
+  \caption{Image produced from \texttt{los.pro} of line-of-sight
+    clouds.}
+  \label{fig:los}
+\end{figure}
+The result is similar to that of \texttt{makegclouds} in that it
+creates a structure containing the information about our clouds saved
+in \texttt{myclouds}. A display window will appear, titled ``Line of
+Sight Clouds'', showing our cloud distribution and properties like in
+Figure~\ref{fig:los}. You can create multiple clouds via
+\begin{verbnobox}[\footnotesize]
+IDL> myclouds = {}
+IDL> los, clouds=myclouds
+\end{verbnobox}
+and you will be prompted to enter the cloud properties. Similar to
+\texttt{makegclouds}, if we give a non-empty value to the
+\texttt{clouds} keyword, those clouds will be generated and we will
+not be prompted to enter new clouds. We can create the \texttt{cloud}
+structure and fill it up by hand if we wish:
+\begin{verbnobox}[\footnotesize]
+IDL> cloud_struct = {cloud, d:0.d, vel:0.d, size:0.d, den:0.d, temp:0.d, sigma:0.d}
+IDL> myclouds = [{cloud, 5., 15., 250., 30., 40., 5.}, $
+                 {cloud, 7., 40., 350., 25., 20., 10.}]
+IDL> los,clouds=myclouds
+\end{verbnobox}
+
+We are more interested in Galactic clouds than line-of-sight clouds.
+If we supply \texttt{los} with a value for the \texttt{lgal} keyword,
+we will be prompted to make \texttt{gclouds} through
+\texttt{makegclouds}. Let's try that
+\begin{verbnobox}[\footnotesize]
+IDL> myclouds = {}
+IDL> los, lgal=30., clouds=myclouds
+\end{verbnobox}
+Now the familiar \texttt{makegclouds} picture will appear, and we
+can make clouds in the way described in that section. If you use
+the mouse, be sure to create clouds along our line of sight, otherwise
+nothing will appear in the line of sight pane (because none of your
+clouds intersect the line of sight). The velocities of these clouds
+will be assigned from the rotation curve, which can be changed via
+the \texttt{curve} keyword. We can also include homogeneous disk
+and/or spiral arm models, as before:
+\begin{verbnobox}[\footnotesize]
+IDL> myclouds = {}
+IDL> los, lgal=30., /model, /smodel, /noclouds, clouds=myclouds
+IDL> print, myclouds
+{9.2931152 88.476540 18586.230 0.40000001 110.00000 5.0000000}{
+17.897566 -25.611151 499.98103 1.0000000  40.000000 5.0000000}{
+12.060125 37.373990 499.92150 1.0000000 40.000000 5.0000000}
+\end{verbnobox}
+where we include the \texttt{noclouds} keyword since we don't want to
+include any more clouds on top of our two models. Now in the line of
+sight pane we see the large homogeneous cloud spanning the entire disk
+and the small spiral arm clouds superimposed upon it.
+
+Finally, \texttt{los.pro} adds two new features to the homogeneous
+disk model. The first is through the keyword \texttt{expdisk}. This
+keyword changes the disk model from a homogeneous disk to an exponential
+disk (from Knapp, Tremaine, Gunn 1978):
+\begin{equation}
+  n(R) = n(R_0)\exp\left[\frac{1-R/R_0}{0.43}\right]
+\end{equation}
+where \(n(R_0)\) is the \hi density at the location of the Sun and is
+taken from the density passed through the \texttt{model} keyword. The
+second feature is the \texttt{dispgrad} keyword which adds to the disk
+model a velocity dispersion gradient of the form (Burton Ph.D. Thesis)
+\begin{equation}
+  \sigma_v(R) = 10.10 - \frac{R}{R_0}\left[10.10 - \sigma_v(R_0)\right]
+\end{equation}
+where \(\sigma_v(R_0)\) is the \hi velocity dispersion at the location
+of the Sun and is taken from the velocity dispersion passed through
+the \texttt{model} keyword. So, if you wanted a model with an exponential
+disk and velocity dispersion gradient superimposed on a spiral arm 
+pattern, you would do
+\begin{verbnobox}[\footnotesize]
+los, lgal=30., /model, /smodel, /noclouds, /expdisk, /dispgrad
+\end{verbnobox}
+
+Where does the information from \texttt{los.pro} go? How is it used in
+the radiative transfer procedure? This procedure sets up what is known
+as a \textit{common block}. A common block is a collection of
+variables that can be accessed internally within other programs.  This
+common block saves arrays of values containing the following
+information: the distance along the line of sight (dlos), the velocity
+at each of those distances (vlos), the density at each of those
+distances (denlos), the temperature at each of those distance (tlos),
+the velocity dispersion at each of those distances (siglos), and the
+emission intensity at each of those distances (intensity) which will
+be calculated in the next procedure. In effect, this common block
+saves information about where the clouds are and what are their
+properties along the line of sight. In regions along the line of sight
+where there are no clouds, the density, temperature, and velocity
+dispersion arrays will contain zeros. The number of points in these
+arrays, the ``line of sight resolution'' of the model, can be changed
+using the \texttt{dx} keyword in several of these procedures. The
+\texttt{dx} keyword defines the distance interval used along the line
+of sight. If \texttt{dx} is a large number, the programs will run
+faster because there are fewer calculations to do, but the line of
+sight resolution will be poor and the results will be poor. If
+\texttt{dx} is a small number, the programs will run much slower, but
+the resolution will be better and the results will be better. By
+default, \texttt{dx} is 0.1 kpc. \textbf{If you want accurate results,
+  \texttt{dx} needs to be smaller than the smallest clouds in your
+  model!}
+
+\subsection{\texttt{radtrans.pro}}
+
+Finally we are to the interesting part of this package. Up until now,
+we've been creating \hi distributions in the Galaxy. In order to
+determine the accuracy of our models, however, we need to be able to
+compare our models to the actual Milky Way. Since it is impossible to
+locate the distance, velocity, and properties of all of the \hi in the
+Galaxy, we can't directly compare our Galaxy to the properties of the
+clouds we used in the model. Instead, we need to use the model to
+generate an ``observable'' quantity that we can compare with the
+``observable'' quantity in our Galaxy. This package generates a
+synthetic \hi spectrum as that observable. To do so, this procedure
+uses the results of \texttt{los.pro} to integrate the equation of
+radiative transfer along the line of sight. The result is the
+intensity of 21-cm \hi emission expected at different frequencies
+given the properties of clouds observed in this direction. To do
+so is simple:
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans
+\end{verbnobox}
+With no arguments, you will prompted to create line of sight clouds as
+in \texttt{los.pro}. When done, another window will appear titled
+``Spectrum'' showing you the expected brightness temperature at
+different velocities based on the clouds you created. If you pass
+a Galactic longitude to \texttt{radtrans}, you can create clouds in
+the \texttt{makegclouds} fashion:
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans, lgal=30.
+\end{verbnobox}
+and the velocities are assigned from the rotation curve (which can be
+changed with the \texttt{curve} keyword). This procedure also supports
+the rest of the keywords supported in \texttt{los.pro}, such as
+\texttt{model, smodel, expdisk, dispgrad}, etc.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{radtrans.png}
+  \caption{Output from \texttt{radtrans} with the \texttt{model,
+      smodel}, and \texttt{noclouds} keywords, with a continuum
+    background of 50 K.}
+  \label{fig:radtrans}
+\end{figure}
+The \texttt{radtrans} procedure can also take a keyword \texttt{cont}
+which adds a continuum background upon which the \hi emission sits.
+For example,
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans, lgal=30., /model, /smodel, /noclouds, cont=50.
+\end{verbnobox}
+adds a continuum background with brightness temperature of 50 K at all
+frequencies. This spectrum is shown in Figure~\ref{fig:radtrans}. If
+the brightness temperature of the continuum background exceeds the
+spin temperature of the \hi gas, the spectrum may show absorption by
+\hi along the line of sight, as expected. For example:
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans, lgal=30., /model, /smodel, /noclouds, cont=100.
+\end{verbnobox}
+will show some absorption.
+
+\subsection{\texttt{synthlv.pro}}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1.0\textwidth]{synthlv1.png}
+  \caption{Output from \texttt{synthlv} using the example experiment
+  number 2.}
+  \label{fig:synthlv1}
+\end{figure}
+Now that we can create synthetic spectra along a single line of sight,
+it's time to combine multiple lines of sight through the Galaxy in to
+a \(\ell-v\) map. An \(\ell-v\) map shows the intensity of emission as
+a function of both line of sight direction (Galactic longitude,
+\(\ell\)) and velocity \(v\). The procedure \texttt{synthlv.pro} takes
+many of the same keywords as the previous procedures. To generate 
+a simple \(\ell-v\) map, you can use the three provided example models.
+Example model 0 is a homogeneous disk model just like using the keywords
+\texttt{model} and \texttt{noclouds}. Example model 1 is a spiral disk
+model just like using \texttt{smodel} and \texttt{noclouds}. Example
+model 2 is a combination of both, like using \texttt{model, smodel},
+and \texttt{noclouds}. Give it a try:
+\begin{verbnobox}[\footnotesize]
+IDL> synthlv, 2
+\end{verbnobox}
+You will see all of the familiar plots appear, and they will update as
+the calculations are performed along different lines of sight.  The
+line of sight swings from \(\ell = -180^\circ\) to \(180^\circ\).  A
+progress bar will appear and keep you updated on the status. Once
+completed, the \(\ell-v\) map will appear, and it is also shown here
+in Figure~\ref{fig:synthlv1} (note that the colors are inverted). You
+will notice that the generated \(\ell-v\) maps is very coarse. To
+improve this, we need to increase the increments of longitude, our
+longitude resolution, in the calculation. This is performed via the
+\texttt{dl} keyword.  By default, \texttt{dl} is set to 10
+degrees. Decreasing this number will increase the resolution, but
+significantly increase the runtime of the procedure:
+\begin{verbnobox}[\footnotesize]
+IDL> synthlv, 2, dl=1.
+\end{verbnobox}
+This result is shown in Figure~\ref{fig:synthlv2}. To change up the
+models, use the keywords as in the previous procedures.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=1.0\textwidth]{synthlv2.png}
+  \caption{Output from \texttt{synthlv} using the example experiment
+    number 2 and a longitude resolution of 1 degree. The remaining
+    choppy-ness is due to the large distance resolution. To remove
+    this effect, one should lower \texttt{dx}, which will increase
+    runtime even further.}
+  \label{fig:synthlv2}
+\end{figure}
+
+Since the runtime of \texttt{synthlv} is so long, there are a few
+useful features provided. A significant amount of time is spent
+drawing the plots to the screen. Using the \texttt{noplot} keyword
+will suppress these plots and increase the speed. You can then supply
+\texttt{ps} and \texttt{fname} to save the plots to postscript files:
+\begin{verbnobox}[\footnotesize]
+IDL> synthlv, 2, /noplot, /ps, fname='lvmap.ps'
+\end{verbnobox}
+Finally, if you are working to make the plot look prettier (i.e. by
+changing the colors scheme, etc., see the help documentation of
+\texttt{synthlv}), you don't want to have to run the procedure many
+times just to update the plot. Instead, the procedure saves the
+results of the \(\ell-v\) map to a common block which can be used by
+the \texttt{synthlvimage} procedure. The \texttt{synthlvimage} will
+recover the results and update the plot, simply via
+\begin{verbnobox}[\footnotesize]
+IDL> synthlvimage
+\end{verbnobox}
+If you wish to change any properties of the plot, you can do so using
+the keywords for \texttt{synthlvimage} (see help documentation).
+
+You now have all of the tools necessary to create a variety of \hi
+models. The following section provides a series of examples similar
+to the ones in this section, but in a more condensed format.
+
+\clearpage
+\section{Example Models}
+
+\begin{enumerate}
+
+\item Create the brightness temperature spectrum of a single \hi cloud
+  located at a distance of 5 kpc from the Sun. The cloud has a
+  velocity of 25 km/s, a diameter of 200 pc, a density of 20
+  cm\(^{-3}\), a spin temperature of 40 K, and a velocity dispersion
+  of 30 km/s. Execute
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans
+\end{verbnobox}
+and enter the cloud properties. When prompted, select ``n'' to stop
+entering clouds. The spectrum will appear in the plot titled
+``Spectrum.''
+
+\item Create the brightness temperature spectrum of three \hi clouds
+  located at distances of 5, 10, and 15 kpc from the Sun in the
+  direction \(\ell = 45^\circ\) assuming a Clemens rotation
+  curve. Each cloud has a diameter of 200 pc, a density of 10
+  cm\(^{-3}\), a spin temperature of 40 K, and a velocity dispersion
+  of 10 km/s. Execute
+\begin{verbnobox}[\footnotesize]
+IDL> cloud_struct = {cloud, d:0.d, vel:0.d, size:0.d, den:0.d, temp:0.d, sigma:0.d}
+IDL> myclouds = [{cloud, 5., 0., 200., 10., 40., 10.}, $
+                 {cloud, 10., 0., 200., 10., 40., 10.}, $
+                 {cloud, 15., 0., 200., 10., 40., 10.}]
+IDL> radtrans, lgal=45., curve=1, clouds=myclouds, /noclouds
+\end{verbnobox}
+
+\item Create the brightness temperature spectrum of a homogeneous \hi
+  distribution throughout the disk in the direction \(\ell =
+  50^\circ\). The homogeneous distribution has spin temperature 10 K,
+  density 1 cm\(^{-3}\), and velocity dispersion 5 km/s. Execute
+\begin{verbnobox}[\footnotesize]
+IDL> mymodel = [10., 1., 5.]
+IDL> radtrans, lgal=50., model=mymodel, /noclouds
+\end{verbnobox}
+
+\item Create the brightness temperature spectrum of a spiral arm model
+embedded in a homogeneous disk of \hi. The homogeneous disk has an 
+exponential decrease in density and a gradient in velocity dispersion.
+Use default parameters for these models and show the spectrum along
+\(\ell = -20^\circ\). Execute
+\begin{verbnobox}[\footnotesize]
+IDL> radtrans, lgal=-20., /model, /smodel, /expdisk, /dispgrad, /noclouds
+\end{verbnobox}
+
+\item Create an l-v map of the previous model. Execute
+\begin{verbnobox}[\footnotesize]
+IDL> synthlv, /model, /smodel, /expdisk, /dispgrad, /noclouds
+\end{verbnobox}
+
+\end{enumerate}
+
+\end{document}

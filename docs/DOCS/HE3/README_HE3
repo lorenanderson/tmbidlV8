@@ -1,0 +1,85 @@
+
+3-He Colleagues:  Running the GBT software package in IDL at Green Bank:
+
+0. login to the tbania account in GB.  i suggest: 
+   ssh -l tbania thales.gb.nrao.edu
+
+1. cd /home/tbania/idl/v2.1
+
+2. source IDL.INIT.V2.1
+
+3. idlde &
+
+4. At IDL prompt: IDL-->
+
+IDL-->start_gbt
+Input file name= no quotes necessary
+/tbania/idl/data/Feb04.avg.acs.fits
+
+Set SDFITS File Name: /home/tbania/idl/data/Feb04.avg.acs.fits
+% Compiled module: FXMOVE.
+% Compiled module: MRD_HREAD.
+% Compiled module: FXPAR.
+% Compiled module: GETTOK.
+% Compiled module: VALID_NUM.
+% Compiled module: MRD_SKIP.
+% Compiled module: MRD_STRUCT.
+MRDFITS: Binary table.  41 columns by  1136 rows.
+% Compiled module: IS_IEEE_BIG.
+% Compiled module: IEEE_TO_HOST.
+
+Scanning contents of SDFITS file ==> /home/tbania/idl/data/Feb04.avg.acs.fits
+/home/tbania/idl/data/Feb04.avg.acs.fits Contains  1136 records 
+
+Spectrum has   4096 data points at record      0
+
+GBTLINE loaded from directory= /home/tbania/idl/v2.1
+
+
+Input # records per scan, i.e. # subcorrelators in configuration
+Input # records per scan: 8
+MRDFITS: Binary table.  41 columns by  1136 rows.
+
+Constructing ONLINE data file from SDFITS file ==> /home/tbania/idl/data/Feb04.avg.acs.fits
+/home/tbania/idl/data/Feb04.avg.acs.fits Contains  1136 records 
+
+
+Made ONLINE data file /home/tbania/idl/data/online.gbt with  1136 records
+
+Current NSAVE file is:
+Nsave file= /home/tbania/idl/data/nsave.dat LUN= 100
+NSlog file= /home/tbania/idl/data/nsave.log LUN= 101
+
+Do you want to make a new NSAVE file? (y/n: n means use the above files)
+Make NSAVE? (y or n):y
+Do you want to OVERWRITE (o) these files or MAKE new ones (n) ?
+Overwrite or New? (o or n)o
+Overwriting NSAVE files
+
+Made NSAVE.DAT file /home/tbania/idl/data/nsave.dat with   256 slots
+Made NSAVE.LOG file /home/tbania/idl/data/nsave.log
+
+
+Nsave file= /home/tbania/idl/data/nsave.dat LUN= 100
+NSlog file= /home/tbania/idl/data/nsave.log LUN= 101
+
+
+Files currently being used are:
+
+SDFITS  Data  file= /home/tbania/idl/data/Feb04.avg.acs.fits LUN= 104
+ONLINE  Data  file= /home/tbania/idl/data/online.gbt LUN= 102
+OFFLINE Data  file= /home/tbania/idl/data/offline.gbt LUN= 103
+
+Nsave file= /home/tbania/idl/data/nsave.dat LUN= 100
+NSlog file= /home/tbania/idl/data/nsave.log LUN= 101
+PLOT  file= /home/tbania/idl/figs/idl.ps
+
+Journal   = /home/tbania/idl/saves/journal.dat
+SAVE_state= /home/tbania/idl/saves/state.dat
+SAVE_procs= /home/tbania/idl/saves/procs.dat
+STACK is now empty
+ONLINE data file: /home/tbania/idl/data/online.gbt selected for searches
+ONLINE data file contains  1136 records
+
+5.  You are now in the package with 1136 spectram from the Feb04 3He run to look at....
+

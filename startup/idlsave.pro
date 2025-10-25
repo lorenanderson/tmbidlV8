@@ -1,9 +1,9 @@
-; IDL Version 8.3 (linux x86_64 m64)
-; Journal File for twenger@Jansky
-; Working directory: /idl/tmbidlv8/startup
-; Date: Wed Jul  2 11:45:00 2014
+; IDL 8.8.2 (linux x86_64 m64)
+; Journal File for bania@ninkasi
+; Working directory: /mnt/drang/idl/tmbidlV8/startup
+; Date: Thu Nov  9 12:00:57 2023
  
 bye
-;Wed_Jul__2_11:45:00_2014
-;Copied Journal file to: ../journal/jrnl_TVW_Wed_Jul__2_11:45:00_2014
+;Thu_Nov__9_12:00:57_2023
+;Copied Journal file to: ../journal/journal_Thu_Nov__9_12:00:57_2023
 ;Now exiting IDL in standard fashion.

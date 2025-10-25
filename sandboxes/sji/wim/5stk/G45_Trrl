@@ -1,0 +1,232 @@
+;============================================================
+; Batch script to plot Trrl vs freq for G45 WIM Hnalpha data
+;
+; REVISION HISTORY
+; sji - 06/16/2023  created
+; sji - 06/27/2023  added lower velo component
+; sji - 06/29/2023  5stk log-log & line width plot
+; sji - 07/06/2023  added line center plot & updated for pub
+;============================================================
+;
+; expected T coefficients (scales as 1/Frest; using H112a as ref)
+coeff = [1.081,1.054,1.000,0.974,0.947,0.922,0.897,0.873,0.849,0.825,0.802, $
+        0.779,0.757,0.735,0.714,0.693,0.672,0.652]
+;
+; define x-axis arrays
+n    = [115,114,112,111,110,109,108,107,106,105,104,103,102,101,100,99,98,97]
+freq = [4.26814,4.38095,4.61879,4.74418,4.87416,5.00892,5.14870,5.29373, $
+       5.44426,5.60055,5.76288,5.93154,6.10685,6.28914,6.47876,6.67607, $
+       6.88149,7.09541]
+;
+; Trrl for higher velocity component (Tpeak)
+Tpk  = [4.70,4.65,4.72,4.31,4.24,4.16,3.83,3.55,3.36,3.30,3.22, $
+       3.36,3.25,3.37,3.39,3.71,4.17,4.25]
+Gerr = [0.03,0.03,0.02,0.03,0.02,0.01,0.02,0.02,0.02,0.02,0.02, $
+       0.02,0.02,0.02,0.03,0.04,0.03,0.04]
+FWHM1= [18.05,18.61,18.75,21.91,21.91,23.00,21.53,23.70,21.85,22.01,23.81, $
+       23.62,23.77,22.72,20.13,18.60,19.56,20.87]
+sig1 = [0.18,0.17,0.12,0.20,0.15,0.07,0.25,0.22,0.17,0.18,0.18, $
+       0.16,0.25,0.22,0.31,0.28,0.24,0.30]
+cntr1= [63.45,62.99,62.91,62.05,62.12,62.10,63.11,62.33,62.16,63.09,62.50, $
+       62.19,62.49,62.68,62.69,63.38,62.93,62.55]
+sig3 = [0.06,0.06,0.04,0.07,0.05,0.02,0.08,0.07,0.06,0.06,0.07, $
+       0.06,0.08,0.08,0.08,0.10,0.08,0.10]
+TCerr= Tpk*0.10
+Terr1= sqrt(TCerr^2 + Gerr^2)
+Lerr1= (1/alog(10))*Terr1/Tpk
+;
+; Trrl for lower velocity component
+Tlow = [1.43,1.67,1.41,1.40,1.53,1.47,1.20,1.04,1.14,0.99,1.07, $
+       1.19,1.16,1.10,0.61,0.53,0.76,1.38]
+Gerr = [0.04,0.03,0.03,0.03,0.03,0.03,0.02,0.02,0.06,0.03,0.05, $
+       0.03,0.01,0.02,0.02,0.02,0.03,0.04]
+FWHM2= [37.55,29.30,33.25,32.08,41.58,47.95,44.26,43.22,47.92,42.41,48.68, $
+       53.11,36.43,32.38,31.09,43.44,43.29,41.83]
+sig2 = [3.02,1.18,1.81,1.81,3.16,4.87,3.09,2.53,3.44,2.45,4.27, $
+       3.53,1.49,1.49,3.13,6.00,7.13,3.82]
+cntr2= [34.11,31.75,34.70,35.95,39.72,45.71,46.18,43.53,54.17,47.90,51.00, $
+       48.00,41.48,37.75,41.83,33.78,38.20,34.29]
+sig4 = [0.89,0.34,0.53,0.61,0.98,2.10,1.50,1.06,2.68,1.62,2.95, $
+       2.10,0.66,0.49,1.30,1.11,2.10,0.84]
+TCerr= Tlow*0.10
+Terr2= sqrt(TCerr^2 + Gerr^2)
+Lerr2= (1/alog(10))*Terr2/Tlow
+;
+; some properties for the plots
+;xrange = [95,117] & yrange = [0,8]
+;xrange = [3.9,7.4] & yrange = [0,8]
+;xrange = [1,10] & yrange = [0.1,10]
+xrange = [0.59,0.9] & yrange = [-0.5,1.5]
+;
+;xtitle = "Quantum Number (n)"
+;xtitle = "Rest Frequency [GHz]"
+xtitle = "log$_{10}$(Rest Frequency [$\nu_{0} /$ GHz])"
+;ytitle = "$T_{RRL}$ [mK]"
+ytitle = "log$_{10}$($T_{RRL}$ [T / mK])"
+;
+; scatter plot G45 data & errors  FOR N
+;Trrl1 = scatterplot(n,Tpk,symbol="o",sym_filled=1, sym_size=0.5, $
+;xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;err1 = errorplot(n,Tpk,Terr1,linestyle=6,/overplot)
+;
+; scatter plot G45 data & errors  FOR FREQ
+Trrl1 = scatterplot(alog10(freq),alog10(Tpk),symbol="o",sym_filled=1,sym_size=0.5, $
+xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;ax = Trrl1.AXES & ax[0].LOG = 1 & ax[1].LOG = 1
+err1  = errorplot(alog10(freq),alog10(Tpk),Lerr1,linestyle=6,/overplot)
+Trrl2 = scatterplot(alog10(freq),alog10(Tlow),symbol="tu",sym_filled=0,sym_size=1.,/overplot)
+err2  = errorplot(alog10(freq),alog10(Tlow),Lerr2,linestyle=6,/overplot)
+;
+; line of best fit for Trrl1  LINEAR
+fit = linfit(alog10(freq),alog10(Tpk))
+y1 = (fit[0] + fit[1]*alog10(freq))
+;print,fit[0],fit[1]
+;
+; line of best fit for Trrl1  LOG SPACE
+;bp = poly_fit(alog10(freq),alog10(Tpk),1)
+;int = 10.^(bp[0])
+;print,bp[1],int
+;yp = poly(alog10(freq),bp)
+;y = 10.^(yp)
+;
+linefit = plot(alog10(freq),y1,/overplot,color="red",thick=1.5,linestyle=2,xrange=xrange)
+;text1 = text(338-170,387,'Line of Best Fit:',font_color='black',/device,target=Trrl1)
+;text2 = text(310-170,365,'Y = - (0.486)X + 0.994',font_color='red',/device,target=Trrl1)
+;
+; line of best fit for Trrl2  LINEAR
+fit = linfit(alog10(freq),alog10(Tlow))
+y2 = (fit[0] + fit[1]*alog10(freq))
+;print,fit[0],fit[1]
+;
+; line of best fit for Trrl2  LOG SPACE
+;bp = poly_fit(alog10(freq),alog10(Tlow),1)
+;int = 10.^(bp[0])
+;print,bp[1],int
+;yp = poly(alog10(freq),bp)
+;y = 10.^(yp)
+;
+linefit = plot(alog10(freq),y2,/overplot,color="blue",thick=1.5,linestyle=2,xrange=xrange)
+;text3 = text(310-170,345,'Y = - (1.373)X + 1.070',font_color='green',/device,target=Trrl1)
+;
+; scatter plot of expected Trrl for G45 data
+;print,coeff
+scaled = Tpk[0]*coeff
+;print,scaled
+;Texp = plot(alog10(freq),alog10(scaled),/overplot,symbol="*",sym_filled=1,sym_size=0.8, $
+;sym_color="black",color="blue",linestyle=2, $
+;xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;Tfit = scatterplot(freq,scaled,/overplot,symbol="*",sym_filled=1,sym_size=0.8, $
+;xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;fit_s = linfit(freq,scaled)
+;y_s = (fit_s[0]+fit_s[1]*freq)
+;print,fit_s[0],fit_s[1]
+;scalefit = plot(freq,y_s,/overplot,color="blue",thick=1.5,linestyle=2,xrange=xrange)
+;text4 = text(315-170,320,'Expected $T_{RRL}$ from $\nu_{0}^{-1}$:',font_color='black', $
+;      /device,target=Trrl1)
+curve = poly_fit(freq,scaled,2)
+x = (freq[17]-freq[0])/2 + freq[0]
+m = 2*curve[2]*x + curve[1]
+;print,m
+;
+;text5 = text(350-170,297,'M = - 0.996',font_color='blue',/device,target=Trrl1)
+;
+; fit line of SLOPE -1 to the data
+yf = 3.832
+mid = [alog10(x),alog10(yf)]
+;print,mid[0],mid[1]
+logfit = -(alog10(freq) - mid[0]) + mid[1]
+model = plot(alog10(freq),logfit,/overplot,color="black",thick=1.5,linestyle=0,xrange=xrange)
+;fit = linfit(alog10(freq),logfit)
+;y = (fit[0] + fit[1]*alog10(freq))
+;print,fit[0],fit[1]
+;text4 = text(350-170,323,'Model Line:',font_color='black',/device,target=Trrl1)
+;text5 = text(310-170,302,'Y = - (1.000)X + 1.338',font_color='blue',/device,target=Trrl1)
+;
+linefit = plot(alog10(freq),y1,/overplot,color="red",thick=1.5,linestyle=2,xrange=xrange)
+;
+; header text
+text6 = text(350,400,'G45 5-stacked Hn$\alpha$',font_size=16,/device,target=Trrl1)
+;
+;
+; FOR LOG SCALE, SUB 170 FROM TEXT X COORDS
+;
+;
+;
+;
+; scatter plot G45 line widths & errors
+xrange = [3.9,7.4] & yrange = [0,80]
+xtitle = "Rest Frequency [GHz]"
+ytitle = "Line Width [km/s]"
+;
+; errors in quadrature
+Werr1 = FWHM1*0.1
+LWerr1= sqrt(Werr1^2 + sig1^2)
+Werr2 = FWHM2*0.1
+LWerr2= sqrt(Werr2^2 + sig2^2)
+;
+; plot the points with errors
+Line1 = scatterplot(freq,FWHM1,symbol="o",sym_filled=1,sym_size=0.5, $
+xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;ax = Trrl1.AXES & ax[0].LOG = 1 & ax[1].LOG = 1
+err1  = errorplot(freq,FWHM1,LWerr1,linestyle=6,/overplot)
+Line2 = scatterplot(freq,FWHM2,symbol="tu",sym_filled=0,sym_size=1.,/overplot)
+err2  = errorplot(freq,FWHM2,LWerr2,linestyle=6,/overplot)
+;
+; line of best fit for Line1
+fit = linfit(freq,FWHM1)
+y = (fit[0] + fit[1]*freq)
+;print,fit[0],fit[1]
+linefit = plot(freq,y,/overplot,color="red",thick=1.5,linestyle=2,xrange=xrange)
+;
+; line of best fit for Line2
+fit = linfit(freq,FWHM2)
+y = (fit[0] + fit[1]*freq)
+;print,fit[0],fit[1]
+linefit = plot(freq,y,/overplot,color="blue",thick=1.5,linestyle=2,xrange=xrange)
+;
+; text
+;text1 = text(335-170,387,'Line of Best Fit:',font_color='black',/device,target=Line1)
+;text2 = text(310-170,365,'Y = (0.298)X + 19.687',font_color='red',/device,target=Line1)
+;text3 = text(310-170,345,'Y = (1.664)X + 31.240',font_color='green',/device,target=Line1)
+text4 = text(350,400,'G45 5-stacked Hn$\alpha$',font_size=16,/device,target=Line1)
+;
+;
+;
+;
+;
+; scatter plot G45 line centers & errors
+xrange = [3.9,7.4] & yrange = [20,100]
+xtitle = "Rest Frequency [GHz]"
+ytitle = "Line Center [km/s]"
+;
+; errors in quadrature
+Cerr1 = cntr1*0.1
+LCerr1= sqrt(Cerr1^2 + sig3^2)
+Cerr2 = cntr2*0.1
+LCerr2= sqrt(Cerr2^2 + sig4^2)
+;
+; plot the points with errors
+Line1 = scatterplot(freq,cntr1,symbol="o",sym_filled=1,sym_size=0.5, $
+xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;ax = Trrl1.AXES & ax[0].LOG = 1 & ax[1].LOG = 1
+err1  = errorplot(freq,cntr1,LCerr1,linestyle=6,/overplot)
+Line2 = scatterplot(freq,cntr2,symbol="tu",sym_filled=0,sym_size=1.,/overplot)
+err2  = errorplot(freq,cntr2,LCerr2,linestyle=6,/overplot)
+;
+; line of best fit for Line1
+fit = linfit(freq,cntr1)
+y1 = (fit[0] + fit[1]*freq)
+print,fit[0],fit[1]
+linefit = plot(freq,y1,/overplot,color="red",thick=1.5,linestyle=2,xrange=xrange)
+;
+; line of best fit for Line2
+fit = linfit(freq,cntr2)
+y2 = (fit[0] + fit[1]*freq)
+print,fit[0],fit[1]
+linefit = plot(freq,y2,/overplot,color="blue",thick=1.5,linestyle=2,xrange=xrange)
+;
+; text
+;text1 = text(388,387,'Line of Best Fit:',font_color='black',/device,target=Line1)
+;text2 = text(360,365,'Y = (0.019)X + 62.543',font_color='red',/device,target=Line1)
+;text3 = text(360,345,'Y = (0.410)X + 38.825',font_color='green',/device,target=Line1)
+text4 = text(350,400,'G45 5-stacked Hn$\alpha$',font_size=16,/device,target=Line1)

@@ -1,0 +1,101 @@
+====================================================================
+         GAUSSIAN FITS WITH FIXED PARAMETER VALUES  
+
+====================================================================
+
+COMMANDS ARE:  gfix tellgfix freegfix g 
+
+FIXED GAUSSIAN PARAMETERS ARE ONLY IMPLEMENTED FOR 'g' PROCEDURE
+USE 'gg' TO SET INITIAL [REQUIRED!] VALUES FOR '!a_gauss'
+
+===========================================================================
+Here is an example of a linefit to a single Gaussian for the 
+LA103 HII region.  This spectrum has a fit stored in the HISTORY.
+(Note the COMMENT command was used to add to add to HISTORY.)
+===========================================================================
+
+TMBIDL-->rehash,/params 
+
+POL    TYPE     UNITS        HA ZA REC/NS#  SOURCE
+L+R SH:PS_AVG:EPAV:JN08 CHAN K TA   -0.0 34.2  1016 LA103
+ #   HEIGHT  SIGMA    FWHM SIGMA     CENTER SIGMA
+ 1     0.05   0.00   88.13  3.57    2841.88  1.52
+
+COMMENT Fits from nsave = 1016
+
+=================
+TMBIDL-->tellgfix
+=================
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.052         0 
+  1  center_0   0     2841.880         1 
+  2   width_0   0       88.138         2 
+
+THIS COMMAND SHOWS CURRENT PARINFO THAT WILL BE PASSED TO 'G'.
+ALL FIT PARAMETERS ARE FREE. THE CURRENT VALUES OF THE !A_GAUSS
+ARRAY ARE IDENTIFIED.
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.052     0.002   2841.880     1.518     88.138     3.574   1075.907    35.125
+Center/FWHM in channels
+
+THE STORED FIT IS RECOVERED BY 'G' 
+
+*******************************************************************
+TO FIX A GAUSSIAN PARAMETER FOR A FIT
+*******************************************************************
+
+========================
+Syntax: gfix,fixid,value  <== fixid = Idx# in above list
+========================
+
+TMBIDL-->gfix,2,75.       <== fixes width to 75 channels
+
+TMBIDL-->tellgfix
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.052         0 
+  1  center_0   0     2841.880         1 
+  2   width_0   1       75.000         2 
+
+WE HAVE SETUP TO FIX THE LINEWIDTH TO 75.0 CHANNELS FOR THE NEXT 'G' FIT.
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.056     0.002   2841.882     1.333     75.000     0.000    915.527    29.889
+Center/FWHM in channels
+
+VOILA
+
+=================
+TMBIDL-->freegfix
+=================
+
+Current state of Gaussian "!PARINFO[IDX#].parameter_name" is:
+Idx# PARNAME  FIXED(=1) VALUE=!A_GAUSS[ ]
+  0  height_0   0        0.056         0 
+  1  center_0   0     2841.882         1 
+  2   width_0   0       75.000         2 
+
+TMBIDL-->g
+G#       Height +/- sigma    Center +/- sigma      FWHM +/- sigma  ==>  kHz       km/sec
+
+  1       0.052     0.002   2841.880     1.518     88.138     3.574   1075.907    35.125
+Center/FWHM in channels
+
+WE UNDO THE FIXED FIT VIA 'FREEGFIX'. NOTICE THAT EVEN THOUGH WIDTH'S STARTING
+VALUE WAS 75 CHANNELS THE FIT GOT US BACK TO THE ORIGINAL STORED FIT. 
+
+===================================================================================
+
+SO NOW WE HAVE ALL THE BASIC TOOLS WE NEED FOR FIXED GAUSSIAN FITS.
+THEY SHOULD ALL WORK INSIDE BATCH PROCEDURES AS WELL.
+
+
+

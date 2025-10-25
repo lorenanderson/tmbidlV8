@@ -1,0 +1,85 @@
+Here is a TMBIDL procedure to automatically eliminate RFI, autorfi.pro. It uses a median filtering algorithm to eliminate outliers in the spectrum currently loaded in the 0 buffer, similar to RFI.PRO. For details on how the algorithm works, see the code.
+
+This procedure has two tunable procedures:
+  WINDOW (default = 15) is the window width of the median filter.
+  DEV (default = 15.d) is the minimum relative deviation a data point must have to be classified as RFI
+
+Similar to RFI.PRO, ORTHO_FIT is used to interpolate through any removed data points.
+
+No algorithm is smart enough to pick out all types of RFI. This algorithm and the default parameters are suitable for most RFI single-channel type RFI and "simple" broad RFI.
+
+if !verbose is set, the procedure will tell you want data points are flagged.
+
+if !batch is NOT set, the display will update with an overplot of the RFI-removed data.
+
+Below are some examples and test cases. Let me know if you have any questions.
+
+Trey
+
+First, single channel spikes and no spectral line.
+
+TMBIDL--> get,0      ; get some data to play with
+TMBIDL--> batchoff   ; turn off batch flag
+TMBIDL--> !verbose=1 ; turn on verbose flag
+TMBIDL--> !b[0].data = gaussModelNoise(!xx,0,1500,15,0.5) ; random noise, no line
+TMBIDL--> xx
+TMBIDL--> autorfi
+No RFI found
+TMBIDL--> !b[0].data[250] = 42. ; add bright spike
+TMBIDL--> xx
+TMBIDL--> autorfi
+Eliminated RFI at !xx[         250] =       250.000
+<CR> to return
+TMBIDL--> !b[0].data[1000] = 8. ; add not-so-bright spike
+TMBIDL--> xx
+TMBIDL--> autorfi
+Eliminated RFI at !xx[        1000] =       1000.00
+<CR> to return
+TMBIDL--> !b[0].data[1500] = 3. ; add faint spike
+TMBIDL--> xx
+TMBIDL--> autorfi
+No RFI found
+
+Now, multi channel spikes, no spectral line.
+
+TMBIDL--> !b[0].data = gaussModelNoise(!xx,0,1500,15,0.5) ; random noise, no line
+TMBIDL--> !b[0].data[250:252] = 15. ; add 3 channel wide RFI
+TMBIDL--> xx
+TMBIDL--> autorfi
+Eliminating RFI at !xx[         250] =       250.000
+Eliminating RFI at !xx[         251] =       251.000
+Eliminating RFI at !xx[         252] =       252.000
+<CR> to return
+TMBIDL--> !b[0].data[1000:1009] = 15. ; add 10 channel wide RFI
+TMBIDL--> !b[0].data[1020:1029] = 15. ; add 10 channel wide RFI
+TMBIDL--> !b[0].data[1050:1059] = 15. ; add 10 channel wide RFI
+TMBIDL--> xx
+TMBIDL--> autorfi
+No RFI found
+TMBIDL--> autorfi,window=100 ; broad or persistent RFI can be mediated by increasing the window size, but beware that this may also flag your spectral line if used without supervision
+Eliminating RFI at !xx[        1000] =       1000.00
+Eliminating RFI at !xx[        1001] =       1001.00
+Eliminating RFI at !xx[        1002] =       1002.00
+Eliminating RFI at !xx[        1003] =       1003.00
+...
+
+Finally, RFI in the presence of a spectral line
+
+TMBIDL--> !b[0].data = gaussModelNoise(!xx,5.0,1500,35,0.5) ; random noise, bright-ish line
+TMBIDL--> xx
+TMBIDL--> autorfi
+No RFI found
+TMBIDL--> !b[0].data[1490] = 30. ; add spike on line
+TMBIDL--> xx
+TMBIDL--> autorfi
+Eliminating RFI at !xx[        1490] =       1490.00
+<CR> to return
+TMBIDL--> !b[0].data = gaussModelNoise(!xx,20.0,1500,15,0.5) ; random noise, very bright, narrow line
+TMBIDL--> autorfi
+No RFI found
+
+-- 
+Trey V. Wenger
+Department of Astronomy
+University of Virginia
+http://www.people.virginia.edu/~tvw2pu/

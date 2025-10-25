@@ -1,0 +1,17 @@
+TO DO:
+
+02.19 Edit radtrans.pro; /model shouldn't override clouds.
+
+
+
+
+
+Notes:
+02.22 Happens in los.pro, looks like it is deliberate (line 133, 175, 241(?))
+Add separate option to not overwrite it instead? Model cloud should be added last
+Even with /model it sets up the rest of the coulds, unnecessary work.
+
+02.25 Something weird with count of clouds (modelcloud, kcld).
+Lines 133, 139, 323, 356, 358...
+
+

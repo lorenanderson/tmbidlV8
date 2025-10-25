@@ -1,0 +1,221 @@
+=======================================================================================
+              INSTALLATION OF TMBIDL V5.0 DATA REDUCTION PACKAGE
+=======================================================================================
+                  T.M. Bania  V2.0  30 April 2004
+                              V3.0  15 June  2004
+                              V3.2  21 July  2004
+                              V4.0     April 2005
+                              V5.0     July  2007
+=======================================================================================
+0. For the basic TMBIDL package that will analyze GBT LINE (acs) and CONTINUUM (dcr)
+   data make sure that you have the following directories installed in the same
+   main directory:  (unipops is the 140 Foot 3He data archive and its procedures)
+........................................................................................
+
+archive/ astrolib/ colors/    continuum/ coyote/  data/  dsb/   figs/      gumley/  
+lines/   macros/   markwardt/ mpfit/     rtr/     saves/ test/  textoidl/  v5.0/   
+
+........................................................................................
+N.B. The test/, rtr/, and dsb/ directories contain special procedures
+   for the 3Helium experiment and may not be of use to you.
+----------------------------------------------------------------------------------------
+
+1. Enhanced versions of the basic TMBIDL are also availble.  These require installing
+   addition directories in the main directory above:
+
+   unipops/  ==> Contains an archive in TMBIDL format of the epoch averages of
+                 the 3He data taken at the 140 Foot telescope during the 3He experiment.  
+                 Includes the procedures that converted the UniPops NSAVE data to 
+                 TMBIDL format.  These serve as templates for the conversion process.
+
+   GRS/     ==>  Contains procedures for analyzing data from the BU-FCRAO
+                 13CO Galactic Ring Survey (GRS).  GRS data archive creation
+                 procedures are here also.  The GRS data are elsewhere.  Contact
+                 Tom Bania if you want to install this package
+
+   contour/ ==>  Contains GUI procedures to analyze FITS (l,b,v) data cubes. 
+                 Written by Loren Anderson to analyze GRS data.  Loosely compatible
+                 with TMBIDL.  Not tested well; Caveat Emptor!  Needs much better
+                 integration with TMBIDL.  
+
+........................................................................................
+
+2.  Modify the file ../v5.0/TMBIDL.INIT.V5.0 using fully qualified file names so that:
+
+    a. You point to the correct IDL_STARTUP file.
+
+    b. You make SURE that your Unix IDL_PATH environment variable, 'setenv IDL_PATH', 
+       STARTS with the path appropriate for your IDL installation.
+
+    c. Your IDL_PATH your IDL path searches all of the above directories that you are
+       loading.  Keep the path order as it stands and eliminate any directories
+       you are not loading.  This is most likely the /GRS directory.
+
+    d. You have the correct logical name for the printer you intend to use. 
+       N.B. you can also assign this from within TMBIDL via the SETPRINTER 
+       command which might also be modified to contain useful printer names. 
+
+3.  In ../v5.0/ directory inspect the following files and make sure that
+    the file path names in them work for your system:
+ 
+    COMPILE.TMBIDL.V5.0
+    INIT.COLORS.V5.0  INIT_FILES_V5.0*  INIT_GRS_V5.0
+
+    If you are not installing the GRS code then obviously ignore the last file.
+
+4.  Inspect the following specific TMBIDL start files for various modes 
+    to ensure that they exist and that all file names are valid for you
+    system:
+
+    start_140FT.pro   start_CUSTOM.pro   start_GENERIC.pro*  
+    start_BOZO.pro*   start_GBT.pro*     start_GRS.pro*
+
+5.  To make sure that you always are in the right directory and
+    initialize the correct TMBIDL you would be prudent to define
+    an alias in your .tcshrc login file (if you are using tshell)
+
+    alias inittmbidl cd /idl/idl/v5.0/ ; source TMBIDL.INIT.V5.0; idl
+
+    or........................................................... idlde
+
+====================================================================================
+ RUNNING TMBIDL V5.0
+====================================================================================
+
+To run the package execute 'inittmbidl'   or execute its commands as defined
+above, using the appropriate file names for your local installation.
+
+   idl      <= I recommend idl rather than idle
+               This gives you the maximum clarity during normal operation
+               of the TMBIDL package.  IDLDE is, however, the superior
+               shell to use during procedure development and debugging.
+
+This starts your TMBIDL session.  
+
+====================================================================================
+    TMBIDL v5.0 DOCUMENTATION is, as usual, not entirely up to date...
+====================================================================================
+
+For explanations of the package you should look at the files in ../v5.0/DOCS/ 
+As of 2 August 2007 these contain an admixture of v5.0 and v3.3 information files.
+The v3.3 files still have useful information but v5.0 info overides all v3.3 info.  
+
+   OVERVIEW               discusses philosophy of the package v3.3
+   PROCEDURES_LIST_v3.2   gives explanations of the procedures
+   COMMANDS               summarizes commands by their functionality v3.3
+   PRINTING               explains how to get hardcopy out of IDL 
+   CONTINUUM              discusses how the package handles DCR data
+   NOTES_v3.2             summarizes changes since v2.1
+   COOK_BOOK_V3.3         examples of how to analyze GBT data 
+   REAL_TIME              how to access GBT real time data with TMBIDL v3.3 
+
+   TMBIDL.V5.0            overview of v5.0 enhancements over v3.3
+   V5.0.mods              list of minor modifications to v3.3
+   ARCHIVE.V5.0           how to archive arbitrary information in an external file
+   CONTINUUM.V5.0         how to analyze DCR data  
+   COLORS.V5.0            how TMBIDL uses the Color Table
+   HISTORY.V5.0           how TMBIDL stores baseline and gaussian fit information
+                          in the {tmbidl_data} header
+   UNIPOPS_ARCHIVE        how to access the 3-Helium 140FT archival data
+   YAXIS.V5.0             explains new y_axis units and type handling
+
+====================================================================================
+CREATING TMBIDL V5.0 HTML DOCUMENTATION ++> See ../v5.0/DOCS/CREATE.HTML.V5.0
+====================================================================================
+
+To make .html files of the package and its main libraries which can
+then be viewed with your web browser do the following:
+
+    Run IDL from the v3.2/ directory.    
+
+    From within IDL, .compile the following procedures which can be
+    found in ../v3.2/DOCS/
+
+    mk_html_v3_2.pro  
+    create_v3_2.pro  
+
+    mk_html_libs.pro  
+    create_libs.pro  
+
+    Compile and execute them in the order given below and they will put these
+    two .html files in your ../v3.2/DOCS/ directory:
+
+1.  gbt_idl_v3.2.html
+
+    Provides hypertext links to all the text documents in the ../v3.2/DOCS
+    directory.  It also provides hypertext links to all the GBT_IDL commands
+    as well as links to the .pro procedure files themselves.
+
+2.  gbt_idl_libs.html
+
+    Provides hypertext links to all JHU ASTROLIB procedures as well as
+    the TeXtoIDL package procedures.
+
+ORDER BELOW IS IMPORTANT:
+ ;
+.compile ../v3.2/DOCS/mk_html_libs.pro
+.compile ../v3.2/DOCS/create_libs.pro
+create_libs
+.compile ../v3.2/DOCS/mk_html_v3_2.pro
+.compile ../v3.2/DOCS/create_v3_2.pro
+create_v3_2
+;
+
+N.B. We have hacked the IDL mk_html_help.pro command for this stuff.
+TMB tried to make the procedures installation independent but got
+lost in a mire of directory dependencies and HTML code.  So you
+need to hack all four of those files and put in your local fully
+qualified file names for the directories where stuff is located:
+
+Here are the lines to change:
+
+create_v3_2.pro
+
+   dir=['/idl/idl/v3.2/','/idl/idl/rtr/','/idl/idl/lines/']
+   outfile='/idl/idl/v3.2/DOCS/gbt_idl_v3.2.html'
+
+mk_html_v3_2.pro
+   
+    NOTHING
+
+create_libs.pro
+
+   dir=['/idl/idl/astrolib/pro/','/idl/idl/textoidl/']
+   outfile='/idl/idl/v3.2/DOCS/gbt_idl_libs.html'
+
+mk_html_libs.pro
+
+   ; dsb - hardwire user documents
+    ddir = '/idl/idl/astrolib/'
+    PRINTF,final_file,'<A NAME="DOCSLIST">'
+    PRINTF,final_file,'<H1>List of Documents</H1></A>'
+    PRINTF,final_file,'<UL>'
+    PRINTF,final_file,'<LI><A HREF="'+ddir+'README">ASTROLIB<P>'
+    PRINTF,final_file,'<LI><A HREF="'+ddir+'contents.txt">CONTENTS<P>'
+    ddir = '/idl/idl/textoidl/'
+
+    ==>  Change the file names in the ddir assignments:  2 changes.
+
+Finally, I have created in ../v3.2/DOCS/ the IDL batch script 'make_html'
+which should do the job after the above directory file names have been
+edited in the various procedures:
+
+inanna.bu.edu=>m make_html
+;
+;  script to make the .html documentation files
+;
+;  read INSTALL_v3.2 for directions on how to modify these
+;  procedures for your local installation
+;
+;  ;
+; Following creates two .html files for help
+; run them in this order
+;
+.compile ../v3.2/DOCS/mk_html_libs.pro
+.compile ../v3.2/DOCS/create_libs.pro
+create_libs
+.compile ../v3.2/DOCS/mk_html_v3_2.pro
+.compile ../v3.2/DOCS/create_v3_2.pro
+create_v3_2
+
+

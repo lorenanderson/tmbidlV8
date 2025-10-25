@@ -1,0 +1,160 @@
+
+I have now written continuum code that automatically handles the entire
+DCR continuum SDFITS data stream.  It can handle continuum scans of any
+data size equal to or less than 819 data points.  (This limit is set
+by the 4096 point size of our basic TMDIDL data array.)
+
+At present continuum data reduction is a three step process:
+
+1. Generate the SDFITS file by processing in mode=cal
+
+2. Create a log file that stores the relevant information about the
+   continuum data stream, namely the observing procedure, e.g. Peak, TCJ, 
+   etc., and the number of data points in each individual continuum 
+   record.
+
+   This is done using the procedure CONDAR:
+
+TMBIDL-->condar
+Input file name= no quotes necessary
+Set SDFITS File Name:   /idl/idl/data/tests/T_7C43_01.cal.dcr.fits
+
+Here at BU this file is saved as: 
+
+logfile='/idl/idl/data/continuum/logs/condar.log'  ; log of the input file
+
+The file looks like:
+
+SDFITS file: /idl/idl/data/tests/T_7C43_01.cal.dcr.fits has  85582 records 
+
+REC      SCAN   OBJECT   POL RAH RAM RAS DECD DMIN DSEC  AZ    EL   SEQ TYPE    PTS
+
+       0    1 0542+4951   LL  05 42 34.5  +49 51 36.0  314.2  26.2   1  Peak:   297
+     297    1 0542+4951   RR  05 42 34.5  +49 51 36.0  314.2  26.2   1  Peak:   297
+     594    2 0542+4951   LL  05 42 37.7  +49 50 39.6  314.3  26.1   2  Peak:   295
+     889    2 0542+4951   RR  05 42 37.7  +49 50 39.6  314.3  26.1   2  Peak:   295
+    1184    3 0542+4951   LL  05 42 39.3  +49 51 24.6  314.4  26.1   3  Peak:   296
+    1480    3 0542+4951   RR  05 42 39.3  +49 51 24.6  314.4  26.1   3  Peak:   296
+    1776    4 0542+4951   LL  05 42 32.9  +49 50 50.3  314.5  25.9   4  Peak:   296
+    2072    4 0542+4951   RR  05 42 32.9  +49 50 50.3  314.5  25.9   4  Peak:   296
+    2368    5 0542+4951   LL  05 42 36.1  +49 51 07.6  314.6  25.7   1  Focus   595
+    2963    5 0542+4951   RR  05 42 36.1  +49 51 07.6  314.6  25.7   1  Focus   595
+    3558    6 0542+4951   LL  05 42 39.3  +49 51 06.6  317.5  21.5   1  TCJ:N   295
+    3853    6 0542+4951   RR  05 42 39.3  +49 51 06.6  317.5  21.5   1  TCJ:N   295
+    4148    7 0542+4951   LL  05 42 36.2  +49 51 40.9  317.6  21.4   2  TCJ:N   296
+    4444    7 0542+4951   RR  05 42 36.2  +49 51 40.9  317.6  21.4   2  TCJ:N   296
+
+This is a highly modified version of the old condar.pro in TMBIDL v5.0
+
+3. A new procedure, Cmake.pro, uses this logfile and converts the SDFITS data
+   into TMBIDL v5.1 data which, among other things, stores the number of
+   continuum data points in the header:  !b[0].c_pts
+   I have done some testing and it seems that the v5.1 code now works for
+   all the analyses we need to do...
+
+   Cmake.pro assumes the above logfile and outputs the converted data to:
+
+outfile='/idl/idl/data/tests/Ctest.gbt'               ; {continuum_data}
+
+   It currently is hardwired for the specific SDFITS file above, our
+   GBT test data.  But I shall make it so that the SDFITS file can be
+   supplied in a 'cmake,fname' syntax or prompted for is only 'cmake'
+   is issued.
+
+Here is the current output of Cmake.pro : 
+
+TMBIDL-->.compile /idl/idl/continuum/Cmake.pro
+% Compiled module: CMAKE.
+TMBIDL-->cmake                                
+MRDFITS: Binary table.  46 columns by  85582 rows.
+
+Scanning SDFITS continuum data file ==> /idl/idl/data/tests/T_7C43_01.cal.dcr.fits
+/idl/idl/data/tests/T_7C43_01.cal.dcr.fits Contains      85582 records 
+
+SDFITS file: /idl/idl/data/tests/T_7C43_01.cal.dcr.fits has  85582 records 
+
+Number of discrete Continuum data records is   190
+
+ 0542+4951 Peak:    297 <= data points in logfile  data points in {tmbidl} record |
+   297    1 0542+4951   LL  05 42 34.7  +49 51 32.4  314.2  26.2   1  AZ:Peak:N   297
+ 0542+4951 Peak:    297
+   594    1 0542+4951   RR  05 42 34.7  +49 51 32.4  314.2  26.2   1  AZ:Peak:N   297
+ 0542+4951 Peak:    295
+   889    2 0542+4951   LL  05 42 37.5  +49 50 43.3  314.3  26.1   2  AZ:Peak:N   295
+ 0542+4951 Peak:    295
+  1184    2 0542+4951   RR  05 42 37.5  +49 50 43.3  314.3  26.1   2  AZ:Peak:N   295
+ 0542+4951 Peak:    296
+  1480    3 0542+4951   LL  05 42 39.0  +49 51 22.7  314.4  26.1   3  EL:Peak:N   296
+ 0542+4951 Peak:    296
+  1776    3 0542+4951   RR  05 42 39.0  +49 51 22.7  314.4  26.1   3  EL:Peak:N   296
+ 0542+4951 Peak:    296
+  2072    4 0542+4951   LL  05 42 33.3  +49 50 52.2  314.5  25.9   4  EL:Peak:N   296
+ 0542+4951 Peak:    296
+  2368    4 0542+4951   RR  05 42 33.3  +49 50 52.2  314.5  25.9   4  EL:Peak:N   296
+ 0542+4951 Focus    595
+  2963    5 0542+4951   LL  05 42 36.1  +49 51 07.5  314.6  25.7   1  FocusSubr   595
+ 0542+4951 Focus    595
+  3558    5 0542+4951   RR  05 42 36.1  +49 51 07.5  314.6  25.7   1  FocusSubr   595
+ 0542+4951 TCJ:N    295
+  3853    6 0542+4951   LL  05 42 38.9  +49 51 06.6  317.5  21.5   1  RA:TCJ:NO   295
+ 0542+4951 TCJ:N    295
+  4148    6 0542+4951   RR  05 42 38.9  +49 51 06.6  317.5  21.5   1  RA:TCJ:NO   295
+ 0542+4951 TCJ:N    296
+  4444    7 0542+4951   LL  05 42 36.2  +49 51 37.3  317.6  21.4   2  DEC:TCJ:N   296
+ 0542+4951 TCJ:N    296
+  4740    7 0542+4951   RR  05 42 36.2  +49 51 37.3  317.6  21.4   2  DEC:TCJ:N   296
+ 0542+4951 TCJ2:    296
+  5036    8 0542+4951   LL  05 42 39.3  +49 51 07.8  317.8  21.1   1  RA:TCJ2:N   296
+ 0542+4951 TCJ2:    296
+  5332    8 0542+4951   RR  05 42 39.3  +49 51 07.8  317.8  21.1   1  RA:TCJ2:N   296
+ 0542+4951 TCJ2:    296
+  5628    9 0542+4951   LL  05 42 33.1  +49 51 05.4  317.9  21.0   2  RA:TCJ2:N   296
+ 0542+4951 TCJ2:    296
+  5924    9 0542+4951   RR  05 42 33.1  +49 51 05.4  317.9  21.0   2  RA:TCJ2:N   296
+ 0542+4951 TCJ2:    295
+  6219   10 0542+4951   LL  05 42 36.2  +49 51 33.1  318.0  20.9   3  DEC:TCJ2:   295
+ 0542+4951 TCJ2:    295
+  6514   10 0542+4951   RR  05 42 36.2  +49 51 33.1  318.0  20.9   3  DEC:TCJ2:   295
+ 0542+4951 TCJ2:    296
+  6810   11 0542+4951   LL  05 42 36.1  +49 50 36.3  318.0  20.8   4  DEC:TCJ2:   296
+ 0542+4951 TCJ2:    296
+  7106   11 0542+4951   RR  05 42 36.1  +49 50 36.3  318.0  20.8   4  DEC:TCJ2:   296
+ 
+I am probably going to package all this into a single procedure that
+eats the SDFITS file name and then creates the logfile and {tmbidl} data
+file automatically...
+
+======================================================================================
+
+once you have done this, attach the data file to the OFFLINE data file:
+
+fname='/idl/idl/data/tests/Ctest.gbt'
+attach,2,fname
+offline
+freex
+
+TMBIDL-->list,0,20
+
+ Rec#   Source         R.A.         Dec.   Vel  Rx   Type Pol  Scan#  Tsys  t_intg
+
+    0 0542+4951     05 42 34.7  +49 51 32   0.0    A2 AZ:  LL     1   40.2  0.0960
+    1 0542+4951     05 42 34.7  +49 51 32   0.0    A4 AZ:  RR     1   38.6  0.0960
+    2 0542+4951     05 42 37.5  +49 50 43   0.0    A2 AZ:  LL     2   37.6  0.0960
+    3 0542+4951     05 42 37.5  +49 50 43   0.0    A4 AZ:  RR     2   36.1  0.0960
+    4 0542+4951     05 42 39.0  +49 51 23   0.0    A2 EL:  LL     3   38.9  0.0960
+    5 0542+4951     05 42 39.0  +49 51 23   0.0    A4 EL:  RR     3   37.4  0.0960
+    6 0542+4951     05 42 33.3  +49 50 52   0.0    A2 EL:  LL     4   38.4  0.0960
+    7 0542+4951     05 42 33.3  +49 50 52   0.0    A4 EL:  RR     4   36.7  0.0960
+    8 0542+4951     05 42 36.1  +49 51 08   0.0    A2 Foc  LL     5   41.3  0.0960
+    9 0542+4951     05 42 36.1  +49 51 08   0.0    A4 Foc  RR     5   39.8  0.0960
+   10 0542+4951     05 42 38.9  +49 51 07   0.0    A2 RA:  LL     6   41.5  0.0960
+   11 0542+4951     05 42 38.9  +49 51 07   0.0    A4 RA:  RR     6   40.1  0.0960
+   12 0542+4951     05 42 36.2  +49 51 37   0.0    A2 DEC  LL     7   41.7  0.0960
+   13 0542+4951     05 42 36.2  +49 51 37   0.0    A4 DEC  RR     7   40.1  0.0960
+   14 0542+4951     05 42 39.3  +49 51 08   0.0    A2 RA:  LL     8   41.6  0.0960
+   15 0542+4951     05 42 39.3  +49 51 08   0.0    A4 RA:  RR     8   40.1  0.0960
+   16 0542+4951     05 42 33.1  +49 51 05   0.0    A2 RA:  LL     9   40.8  0.0960
+   17 0542+4951     05 42 33.1  +49 51 05   0.0    A4 RA:  RR     9   39.2  0.0960
+   18 0542+4951     05 42 36.2  +49 51 33   0.0    A2 DEC  LL    10   41.8  0.0960
+   19 0542+4951     05 42 36.2  +49 51 33   0.0    A4 DEC  RR    10   40.2  0.0960
+   20 0542+4951     05 42 36.1  +49 50 36   0.0    A2 DEC  LL    11   41.8  0.0960

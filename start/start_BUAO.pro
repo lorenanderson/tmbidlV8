@@ -16,7 +16,8 @@ pro start_BUAO,filename,help=help
 ;-
 ; V5.0 September 2007  ??? tmb
 ; V7.0 10jul2013 tmb - migrating ancient code 
-;               
+; V8.1 31oct2022 tmb - fixed 32 to 64 bit problem 
+; 
 ;-
 ;
 on_error,!debug ? 0 : 2
@@ -71,8 +72,9 @@ endcase
 ;
 no_file_name_input: 
 ;
-!data_points=681  ; BUAO why isn't this 1024?
-!nchan=!data_points 
+!data_points=682
+;!data_points=681  ; BUAO why isn't this 1024?
+nchan=!data_points 
 ; 
 @tmbidl_header     ; define {tmbidl_header} with tweaked header info
 ; define the {tmbidl_data} structure complete with header and data
@@ -84,6 +86,7 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 package,'BUAO'   ; invoke BUAO HI Survey Analysis Package 
 ;
 !config=-1        ; irrelevant for BUAO data
+                  ; only need to 'get' recs
 !recs_per_scan=1  ; ditto
 gbt_win           ; initialize the plot window and iconify, perhaps
 cgbt_win
@@ -118,7 +121,7 @@ nskey=''
 ;attach,nsave,nsdat,nskey
 ;
 
-buaoSurvey='../data/buao/buao_survey.tmbidl'
+buaoSurvey='/mnt/drang/data/buao/buaoHIsurvey.tmbidl'
 attach,online,buaoSurvey
 online
 ;

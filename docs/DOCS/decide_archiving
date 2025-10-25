@@ -1,0 +1,46 @@
+
+We need to decide exactly how we wish to store/archive information regarding data reduction
+and analysis.
+
+At present TMBIDL has three mechanisms for doing this:
+
+1. The HISTORY/REHASH commands:  !b[0].history[384] bytes in the header
+
+2. The MAKE_CFITS_FILE/CFIT_INFO commands to create external file
+
+3. The ARCHIVE.V5.0 suite of procedures to create external file
+
+=========================================================================
+
+1:  Already written.
+
+    Header info / Fit info / Data all reside in single !b[0] {tmbidl} structure
+
+    Finite size !b[0].history that will likely get smaller as we add to header
+    in the future.
+
+2:  Writing part lready written, but needs a reassessment of content and perhaps some tweaking.
+
+    No reading .pro for this file exists as yet.  Must change the reader every
+    time cfit_info.pro is modified.
+
+    External file so can be any size and is infinitely extensible.
+
+    Data no longer attached to header/fit information.
+
+    File is easily read by human eye.
+
+3:  Already written *except for the continuum header information*. Alas.
+
+    Read/Write of file is elegant and general.  Structures could in principle
+    contain the data as well....
+
+    External file so can be any size and is infinitely extensible.
+
+    Data no longer attached to header/fit information.
+
+    File is not as easy to ready as (2) by human eye.
+
+
+    
+    

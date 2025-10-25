@@ -1,0 +1,347 @@
+TMB has been working on V6.1 since 2009 and there are many minor changes.  Alas
+the documentation for these is not detailed.  Things are much better for things
+this year.  See below. 
+
+Jan/Feb 2010
+
+TMBIDL new things:
+
+1. wrote FIXRRL.pro     to ease editing out of bad data for AVGRRL processing
+   ----------------
+this lives in ../sandboxes/tmb/
+;            =================================
+;            Syntax: fixrrl, nsave#, tsys=tsys
+;            =================================
+;
+;   fixrrl  Fix an AVGRRL NSAVE.  Usually for NaNs in the data.
+;   ------  If /tsys keyword is set then sets Tsys=35K 
+;           Sets integration time to zero to mask it in AVGRRL processing.
+;   
+
+
+2. modified GNAME.pro   to deal with missing galactic co-ordinates
+   ------------------   GNAME is the utility that makes a galactic coordinate based
+                        source name
+this lives in ../v6.0/pro/
+;  6.1 20jan2010 TMB  inserted trap for missing galactic positions in header
+;                     if !b[0].l_gal=!b[0].b_gal=0. then use
+;                     RA/DEC/EPOCH in header to calculate galactic
+;                     positions and put them in the header. this
+;                     default turns out not to be the best choice, but
+;                     worry about the fix if we ever observe 0.0,0.0
+;                     which is after all not the true galactic center
+;      08feb2010 tmb  generalized to work outside the !b[0] structure
+;                     which is to say it now can accept an input
+;                     l_gal (deg) and b_gal (deg) and output the
+;                     string to src=src
+; 
+                      pro gname,lgal,bgal,src=src
+
+3. modified AVGRRL.pro  to print out RMS in mK of NREGION zones
+   -------------------  I decided that having the rms as part of the line 
+                        fit parameters information is a good thing. this
+                        information is not, alas, part of the old record.
+;       20jan10 tmb added RMS (mK) in NREGIONs to output
+this lives in ../sandboxes/tmb/
+
+4. wrote FIXPLOT.pro    to fix the bug where the plotter goes bad
+   -----------------    procedure needed because TMB can never remember the dam
+                        name of RESET_RDPLOT.pro which is buried in the ASTROLIB
+                        code for RDPLOT which we invoke for cursor reads
+this lives in ../v6.0/pro/
+
+5. The following new observations have emission in the off position.  None of
+us remembered to include these targets in the end game of 9C1 so we need to fix
+this in the future. 
+
+FA094 has emission in the off position. whey did we not reobserve this?
+      *and* we observed this twice. in any case this is a NAD
+FA625
+LA2000
+LA2010
+
+6. At least the following FA sources have pairs taken at 2 different center velocities, either 0.0
+or 42.5 km/s:
+
+  FA038 0 2 355.734  0.138  each pair has different source velocity 0.0 and 42.5
+  FA034 0 2 355.581  0.288  same issue
+  FA053 0 0 358.616 -0.076  same issue lsr -213 lineOffset=+500
+  FA062 0 0 358.827  0.085  same issue lsr -193 lineOffset=+500
+
+TMB believes he can hardware a fix for this by writing fixrrlvel.pro which is invoked by a
+special version of WHAM.  All the FA targets should have had 0.0 as the center so we use
+the WRAP.pro function appropriately whenever a FA spectrum with the wrong, 42.5 km/s, velocity
+is invoked during AVGRRL.pro processing.
+
+ Rec#   Source             R.A.         Dec.   Vel  Rx   Type Pol  Scan#  Tsys  t_intg
+
+11904 FA038             17 34 31.7  -32 28 37  42.5 rx1.1 ON:  LL       520  33.4    5.9
+24416 FA038             17 34 31.7  -32 28 37   0.0 rx1.1 ON:  LL      5728  40.3    6.0
+
+TMBIDL-->flagon
+TMBIDL-->acquire,11904
+
+FA038     17 34 31.7  -32 28 37   520. rx1.1  LL           PS TP Pair
+
+LST +16 42 52.2
+   HA  -0.86 ZA  71.83 AZ  168.4 EL  18.2
+Fsky 9182.0547 MHz  F0 9183.0000 MHz  BW   50.00 MHz ->  12.2070 kHz/chan
+Tcal  1.86 K  Tsys  33.2 K   Tintg    11.9 min       Vsrc   42.50 km/sec
+
+TMBIDL-->acquire,24416
+
+FA038     17 34 31.7  -32 28 37  5728. rx1.1  LL           PS TP Pair
+
+LST +16 02 16.9
+   HA  -1.54 ZA  74.01 AZ  159.8 EL  16.0
+Fsky 9183.5297 MHz  F0 9183.0000 MHz  BW   50.00 MHz ->  12.2070 kHz/chan
+Tcal  1.85 K  Tsys  39.9 K   Tintg    11.9 min       Vsrc    0.00 km/sec
+
+  wrote FIXRRLVEL.pro     to fix this particular issue
+   ----------------
+this lives in ../sandboxes/tmb/
+;            =================
+;            Syntax: fixrrlvel
+;            =================
+;
+;   fixrrlvel  Fix Discovery Survey RRL spectra for FA sources
+;   ---------  Bad velocity is 42.5 km/s.  Slide the data and
+;              reset !b[0].vel (which is in m/sec) to 0.0 during
+;              WHAM processing
+;              That is ALL Far Arm FA sources should have center
+;              velocity of 0.0 km/sec
+
+LDA found all these 2 velocity sources and TMB rereduced them:
+
+Here are the FA sources with both 0 and 42.5 km/s offsets:
+
+redone?             comment
+    master?
+YES YES     FA033  amazingly enough, it is *still* a 4 component source
+TMB         FA034  originally caught by TMB 
+TMB         FA038      "
+YES YES     FA039  a double source
+TMB         FA053
+YES YES     FA101  one component now is > 5 sigma line
+TMB         FA062
+
+7. improved read_table.pro  -- to handle the data structures in more powerful ways
+            ==============
+this lives in ../v6.0/pro/ and identically in ../sandboxes/tmb
+
+24feb2010 tmb fixed bug wherein this .pro kept the lun open.  during debugging
+figures this quickly burned the lun's available.  now explicitly closes and frees
+the lun it invokes.
+
+8. wrote/modified rrlfit.pro -- fit gaussians to a '7A B S G' spectrum that
+                  ==========    has been saved as an NSAVE via the AVGRRL
+                                7 alpha analysis.  This NSAVE file MUST be
+                                in the ONLINE file and it MUST be unique.
+                                e.e. multiple source names with '7A B S G'
+                                type will cause an abend
+this lives in ../sandboxes/tmb/
+;    ===========================================================================
+;    Syntax: rrlfit,source_name, lastns=lastns, lineOffset=lineOffset, skip=skip
+;    ===========================================================================
+;
+;   rrlfit -- Fit Gaussians to multiple component 7A spectra.
+;   ------    Works with the initial pass '7A B S G' spectrum.
+;             NSAVE with processed 7A data must be in ONLINE file.
+;
+;             Input Source Name as string:  fitrrl,'LA088'
+;             
+;             lastns=lastns can override exisitng !lastns value
+;
+;             lineOffset=lineOffset  set here if used in avgrrl
+;
+;
+; =====> SELECTS the appropriate data from either the ONLINE or
+;        OFFLINE data files. There *must* be only a single version
+;        of the source in ONLINE/OFFLINE
+;
+; =====> If keyword /skip then DOES NOT SEARCH AT ALL but just
+;         analyzes the current !b[0] spectrum
+
+9. wrote fitvals.pro -- Print out values of Gaussian fits to 7A spectra. 
+         ===========
+this lives in ../sandboxes/tmb/
+;            ======================================
+;            Syntax: fitvals, lineOffset=lineOffset
+;            ======================================
+;
+;   fitvals -- Print out values of Gaussian fits to 7A spectra.
+;   -------    Uses !b[0].history stored fits.
+;              lineOffset=lineOffset  set here if used in avgrrl      
+
+10. wrote tablePaladini.pro -- to take native Paladini et al. files and write 
+         =================    a simplier ASCII table to be read by read_table
+this lives in ../sandboxes/tmb/
+;            =============
+;            Syntax: table
+;            =============
+;
+;   table  Read and parse Paladini et al. H II Region table
+;   ----- 
+MAKES:
+
+ The 871 Paladini et al. targets that have LSR velocities
+Rec#   Gname           L_gal   B_gal   VLSR   Verr  Rgal FLAG
+ ...    ...             deg     deg    km/s   km/s   kpc ...
+   1   G00.098-0.000   0.098  -0.000  -27.4   1.70  0.10  0
+   2   G00.199-0.100   0.199  -0.100   24.5   0.20  0.23  0
+ etc 
+
+11. wrote tableGBT.pro     -- to take the native master.survey.table of GBT
+          ============        Discovery Survey line parameters and create a
+                              subset ASCII table to be read by read_table
+this lives in ../sandboxes/tmb/
+;            ============================
+;            Syntax: table
+;            ============================
+;
+;   table  parse the GBT survey information
+; 
+yes it compiles the same as above
+
+MAKES:
+
+ The 593 GBT H II Region Discovery Survey Targets
+Rec#   Gname           L_gal   B_gal   VLSR   Verr  Rgal FLAG
+ ...    ...             deg     deg    km/s   km/s   kpc ...
+   1   G38.875+0.308  38.875   0.308  -15.1   0.07  9.72  1
+   2   G39.728-0.396  39.728  -0.396   58.3   0.08  6.01  1
+
+***===>> BOTH these table routines invoke rgal.pro (below) and the
+         Brand rotation curve to calculate Rgal.
+         I use these files for making L,V maps and Rgal histograms
+
+  
+12. wrote vtan.pro  -- to calculate the terminal velocity locus for a specific
+          ========     rotation curve and input l_gal
+this lives in ../sandboxes/tmb/
+;            ====================================
+;            Syntax: vtan,curve=curve,color=color
+;            ====================================
+;
+;   vtan  Returns arrays (lgal,vel) for tangent point velocites for
+;   ----  Brandt rotation curve by default. Get other rotation 
+;         curves via: curve= 0 Brandt
+;                            1 Clemens
+;                            2 McClure-Griffiths BEWARE valid only for
+;                                                3<Rgal<8kpc
+;         color=color is color of curve.  Use system variables,
+;                     e.g. !orange Default is !cyan
+
+13. wrote rgal.pro  -- to calculate the Rgal for an input L_gal, Vlsr 
+          ========
+this lives in ../sandboxes/tmb/
+;            ==================================================
+;            Syntax: rgal,l_gal,vlsr,rgal,incr=incr,curve=curve
+;            ==================================================
+;
+;   rgal  Input l_gal (deg) and vlsr (km/s) and get back Rgal for
+;   ----  Brandt rotation curve by default.  Get other rotation
+;         curves via: curve= 0 Brandt
+;                            1 Clemens
+;                            2 McClure-Griffiths BEWARE valid only for
+;                            3<Rgal<8kpc
+;         incr=incr is increment to Rgal.  Default is 0.001 kpc
+
+14. wrote gsub.pro 
+          ========
+this lives in ../v6.0/pro/ 
+;       ==================================================
+;       Syntax: gsub,newsrc=newsrc,lastns=lastns,save=save
+;       ==================================================
+;
+;   gsub  Subtract model gaussian(s) from spectrum 
+;   ----  Returns new source name "name_gsub" via keyword newsrc
+;         if keyword /save set, then saves the subtracted spectrum 
+;         in !lastns+1 nsave 
+;         input lastns keyword overrides existing !lastns
+
+15. wrote gcomp.pro
+          =========
+this lives in ../v6.0/pro/
+;  ===================================================================
+;  Syntax: gcomp,ngauss=ngauss,center=center,height=height,width=width
+;  ===================================================================
+;
+;   gcomp Calculate and plot model Gaussian components individually.
+;   ----- Assumes !nsave and !a_gauss fits unless explicitly passed.
+;         Stores first 4 model fits in !b[10-14]
+; 
+;         Can pass Gaussian model parameters as keywords
+;         NGAUSS is scalar all others are vectors of length(NGAUSS)
+;
+
+16. wrote sx.pro  to save keystrokes when displaying NSAVEd '7A B S G' spectra
+          ======
+this lives in ../sandboxes/tmb/
+;            =======================
+;            Syntax: sx, reset=reset
+;            =======================
+;
+;   sx  force setx, 0, 1000 
+;   --  if /reset recover HISTORY and reset parameters
+
+This is very useful when analyzing 7alpha data if you are going between
+GBT spectra (4096 chan) and AVGRRL (1000 chan) spectra
+
+17.  wrote hist.pro  to make HISTOGRAM of the total H II region sample over Rgal
+           ========
+this lives in ../sandboxes/tmb/
+;            ============================
+;            Syntax: hist,data
+;            ============================
+;
+Uses these data files:
+
+/data/hii/PaladiniVLSR_Rgal_cat.dat  <= made by tablePaladini.pro
+/data/hii/GBT_VLSR_Rgal_cat.dat      <= made by tableGBT.pro
+/data/hii/Survey.dat                 <= made by concatenation below
+
+cat PaladiniVLSR_Rgal_cat.dat GBT_VLSR_Rgal_cat.dat > Survey.dat
+
+take a look at the code if you want to modify things.
+
+18. wrote map.pro  to make L-V maps of the data sets
+          =======
+this lives in ../sandboxes/tmb/
+
+I edit this .pro for each and every permutation.  Better to have just one
+that a whole bunch of them with strange names.... IMHO
+
+18. wrote wedge.pro   to plot a triangle based on a Gaussian fit's 
+          =========   center, fwhm, and height in scaled plot units
+this lives in ../sandboxes/tmb/
+;            =============================================================
+;            Syntax: wedge,y,c,w,h,xscale=xscale,yscale=yscale,color=color
+;            =============================================================
+;
+;   wedge  Take an input center, c, width, w, and height, h 
+;   ----   and plot a triangle accordingly 
+;          c x-axis units  w needs to be scaled via xscale
+;          h starts at y and needs to be scaled via yscale
+
+
+19. Created code for PostScript <==> X display graphics switching.  Default PS now
+looks nice.  See PostScript file in this directory.
+
+Not everything is likely to be tweaked for this.  Key is to eliminate direct calls
+for specific colors in IDL command graphics parameters.  Instead of plot,color=!red
+use plot,color=clr 
+
+Here is new code from gg.pro :
+
+case !clr of 
+       1: begin & clr1=!red & clr2=!orange & clr3=!yellow & end
+    else: begin 
+          clr1=!d.name eq 'PS' ? !black : !white
+          clr2=!d.name eq 'PS' ? !black : !white
+          clr3=!d.name eq 'PS' ? !black : !white
+          end
+endcase
+
+
+

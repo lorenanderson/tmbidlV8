@@ -1,0 +1,93 @@
+Straight Line Fits on SJI generated G20 & G45 plots
+
+Written by sji on 07/19/2023
+
+
+
+G20/G45_wim_log.pdf (80-94) & (133-138)
+
+The red dashed line is the line of best fit to the higher velocity
+component (symbol is filled circles) and the blue dashed line
+is the line of best fit to the lower velocity component (symbol is
+unfilled triangles). These lines were fit to *all* 18 data points (in
+log space) for both components using IDL's linfit function. The linfit
+function returns an array with two indices, the y-intercept and slope.
+The y values of the dashed lines can be derived using slope-intercept
+form y = m * x + b. The x values are the log10[Rest Frequencies] of each
+transition. Therefore each line has 18 points in the form (log10[Rest
+Frequencies], m * log10[Rest Frequencies] + b).
+
+Below are the line parameters in slope-intercept form.
+
+G20:
+Red dashed line    y = -0.750 * x + 1.437
+Blue dashed line   y = -1.580 * x + 1.693
+
+G45:
+Red dashed line    y = -0.486 * x + 0.994
+Blue dashed line   y = -1.373 * x + 1.070
+
+The black solid line on each plot is the expected Trrl in LTE. They have
+a slope of m = -1 (since Trrl goes as 1/Frest and the plots are in log
+space) that go through the expected Trrl value at the median rest
+frequency. This means the line passes through the point (medain Rest
+Frequency, expected Trrl). I calculated the expected Trrl value as the
+true median of the higher velocity components Trrl values. With the given
+parameters, the fit can be plotted in point-slope form: y - expected Trrl = 
+-1 * (x - median Rest Frequency).
+
+Below are the line parameters in *slope-intercept* form.
+
+G20:
+Solid black line   y = -1.000 * x + 1.631
+
+G45:
+Solid black line   y = -1.000 * x + 1.338
+
+
+
+G20/G45_wim_cntr.pdf (216-226)
+
+The red dashed line and blue dashed line were fit in the same fashion as
+those in the G20/G45_wim_log.pdf plots, but now on a linear scale. All
+*18* data points were used for the line of best fit, whose points are in
+the form of (Rest Frequency, m * Line Center + b). Recall that the slope
+(m) and y-intercept (b) values come from IDL's linfit.
+
+Below are the line parameters.
+
+G20:
+Red dashed line    y = 3.212 * x + 95.255
+Blue dashed line   y = 5.034 * x + 16.292
+
+G45:
+Red dashed line    y = 0.019 * x + 62.543
+Blue dashed line   y = 0.410 * x + 38.825
+
+
+
+G20/G45_wim_fwhm.pdf (175-185)
+
+The red dashed line and blue dashed line were fit in the same fashion as
+those in the G20/G45_wim_log.pdf plots, but now on a linear scale. All
+*18* data points were used for the line of best fit, whose points are in
+the form of (Rest Frequency, m * Line Width + b).
+
+Below are the line parameters.
+
+G20:
+Red dashed line    y = -1.435 * x + 21.686
+Blue dashed line   y = -1.202 * x + 65.208
+
+G45:
+Red dashed line    y = 0.298 * x + 19.687
+Blue dashed line   y = 1.664 * x + 31.240
+
+
+
+The files that generated these plots live in SJI's sandbox on NINKASI:
+~/sandboxes/sji/wim/5stk/G20_Trrl or ~/sandboxes/sji/wim/5stk/G45_Trrl
+
+The corresponding lines of code are in parentheses next to the name of
+the plots. For the log-log plots, the code for the dashed lines come
+first, and the code for the solid lines are after.

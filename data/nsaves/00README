@@ -9,6 +9,24 @@ CNS  means continuum nsave
 
 These are default file names triggered by !online status 
 
-
 ==========================================================
 
+TMBIDL v8.1  July 2019  3He data
+
+These files sent by dsb from GB 
+
+he3.LNS he3.LNS.key
+nsave11A043.LNS nsave11A043.LNS.key 
+nsave12A114.LNS nsave12A114.LNS.key
+
+and defined in INIT_DATA_FILES as
+
+he3 he3key ns11A ns11Akey ns12A ns12Akey
+
+Created archive NSAVE to capture OLD and NEW (11A) PN data
+
+he3_pne_archive.LNS   and  the key
+
+Both defined in INIT_DATA_FILES as
+
+pnarchive pnarchivekey

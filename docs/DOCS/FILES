@@ -1,0 +1,40 @@
+====================================================================================
+    STATUS OF TMBIDL v5.0 DOCUMENTATION FILES: August 2, 2007
+====================================================================================
+V5.0 info and updated v3.3 info               Old v3.3 info but contains useful
+                                              stuff still.  Defer conflicts to V5.0
+-----------------------------------------------------------------------------------
+                                              00README
+ARCHIVE.V5.0
+Center_Channel_Issue
+COLORS.V5.0
+                                              @COMMANDS.V3.3*
+@CONTINUUM.V5.0*
+                                              @COOK_BOOK_V3.3*
+                     CREATE.HTML.V5.0
+FILES
+                                              FLAGS*
+@FLAGS.V5.0*
+                                              GRS/
+                                              HE3/
+HISTORY.V5.0
+                                              html/
+                                              IMPORT_DATA_V3.3*
+@INSTALL_V5.0*
+
+                                             old_versions/
+                     @OVERVIEW*
+                                             @PRINTING*
+                                             @PROCEDURES_LIST_V3.3*
+                                             procedures_list_v4.0
+
+                                             @REAL_TIME*
+                                             SDFITS/
+                  TMBIDL_DATA_V5.0 superceded 
+@TMBIDL.V5.0*
+@UNIPOPS_ARCHIVE
+@V5.0.mods
+@YAXIS.V5.0
+
+@ = included in html 
+

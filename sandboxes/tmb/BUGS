@@ -1,0 +1,6 @@
+
+Bugs fixed during this migration to V8 as realized here at BU on NINKASI:
+
+1. INIT_FILES  3 sys variables dealing with figure files needed to be modified
+because we've changed the TMBIDL directory tree.
+Globally replaced "../../" with "../"

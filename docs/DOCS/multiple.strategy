@@ -1,0 +1,80 @@
+
+Strategy for identifying the HRDS target velocity in multiple velocity
+component sources.
+
+For the HRDS we use a TP PS technique where the ON spectrum tracks the
+nominal position of the 24micron/20cm HRDS target.  As usual for the
+TP PS technique we define an ON position such that during its integration
+the telescope tracks an identical path through the atmosphere as was the
+case during the ON integration.  (Well with the GBT we do OffOn pairs.)
+
+We do this by adjusting the RA of the OFF position appropriately. 
+
+The HRDS spectra are then calculated, as usual:
+
+[(ON - OFF)/Off] * Tsys.   The ON and OFF spectra are normalized when
+they come out of the ACS power spectrum -> FFT process.  One often
+sees this quantity as 
+
+[ON/Off -1] * Tsys
+
+The PS difference takes out much (but not all) of the bandpass structure
+of the GBT spectrometer system. 
+
+For the HRDS we use 6 min integrations and also add extra time for movement
+overhead between the Off and the On position.  As I recall this overhead
+is ~40 sec.  Call it 40 sec here. 
+
+Thus we adjust the RA of the OFF position by subtracting (we do the Off first)
+6min40sec from the RA of the nominal position of the HRDS target.  
+
+6min40sec= 400sec
+
+1 sec = 15 arcsec cos Dec
+
+=> 400sec/15"/60/60= 1.67 deg cos Dec
+
+The nominal center of W43 is  (l,b) = (30.78deg,-0.03 deg)
+            which is (RA,Dec[1950.])= (18:45:01.1,-01:59:04.8)
+
+so the cos Dec correction is negligible here.
+
+For W43 the typical HRDS OFF positions are something like:
+
+  18 45 01.1
+-     6 40 
+============
+
+  18 38 21.1 -> (18:38:21.1,-01:59:04.8) ==> (l,b) = (30.01, +1.45)
+
+Loren, 
+
+Your Anzatz for the explanation of the multiple components is that there
+is widespread ionized gas from W43 at W43 like velocities.  Didn't
+you ever wonder why there are NO negative velocity components in these
+multiple velocity spectra?  After all, if the gas is widely distributed,
+one should expect emission in the off position of a PS pair which 
+should show up as absorption....
+
+Our W43 OFFs are typically ~1.5 deg above the Galactic plane.  So we
+apparently were just luckily switching away from the W43 complex....
+
+Thus decreasing the Off-On separation is nonsense.  It would increase the
+chances of getting RRL emission in the Off.
+
+Furthermore it is nonsense to change the Off in any case.
+
+The entire point of the experiment is to decide what the HRDS target's
+velocity is.  So we move the ON from the nominal position of the HRDS
+target and do a standard HRDS TP PS observation.  If one of the
+velocity components disappears, then we have our answer.
+
+A very clean experiment.  As I suggested, I think we should switch 
+2 times the measured HPBW angular size of the target source.  If that
+is not well defined, then I suggest that we move 2 GBT HPBWs, or ~200 arcsec.
+
+And I argue that we change first by going UP in Dec.  
+
+If one pair doesn't resolve things, then we do another by going DOWN in Dec.
+
+

@@ -1,0 +1,68 @@
+=====================================================
+  Y-AXIS UNITS AND TYPES CONTROL:  TMBIDL  V5.0   
+=====================================================
+
+V5.0 now has a more elegant way to deal with the y-axis units and types.
+
+Previously MK and UNMK converted from K to mK and back and changed the
+y-axis label.  But that label is !y.title so it did not always revert.
+Which meant that you would get a spectrum plotted in Kelvins and
+labelled as mK and vice versa.  Too, when you fetched an NSAVE you
+would have to decide on the y-axis units by inference.  Since K/mK
+differ by a factor of 1,000 this is usually easy, but, keeping the
+y-axis information with the spectrum header is a better way to go.  It
+is also more elaborate which is why it has taken me this long to add
+this.
+
+In V5.0 the !b[0] header contains two new variables, 'yunits' and
+'ytype' that keep track of what the data is (see below and
+'def_yaxis.pro').  A new procedure, def_yaxis.pro, parses this
+information and writes an appropriate y-axis label.
+
+If these header variables are blank ('' null string) the DEFAULT
+action is yunits='K' and ytype='TA'; Kelvins and Antenna Temperature.
+
+The definition of the {TMBIDL_DATA} data structure was modified to
+accomodate these 2 new variables.  The header size remains unchanged
+as it must and the size of !b[0].history remains the same.  I stole
+the 16 bytes from !b[0].cmt which is an ancillary 'comment' variable
+that came from the UniPops conversion and may in fact not be used at
+all....
+
+-----------------------------------------------------------------------------------
+       comment:bytarr(32), $          ;    32         608   e.g. 'solid' detection    
+       cmt:bytarr(32), $              ;    32         640   may not be used at all
+       history:bytarr(384), $         ;   384        1024   annotation string   
+
+was changed to:
+
+       comment:bytarr(32), $          ;    32         608   e.g. 'solid' detection 
+       cmt:bytarr(16), $              ;    16         624   may not be used at all
+       yunits:bytarr(8), $            ;     8         632   Y-AXIS UNITS
+       ytype:bytarr(8), $             ;     8         640   Y-AXIS Type, e.g. T_A
+       history:bytarr(384), $         ;   384        1024   annotation string   
+       yunits:bytarr(8), $            ;     8         632   Y-AXIS UNITS
+       ytype:bytarr(8), $             ;     8         640   Y-AXIS Type, e.g. T_A
+-----------------------------------------------------------------------------------
+Now anytime one writes a procedure that modifies the !b[0].data then one needs to
+keep track of bookkeeping to descirbe the y-axis units and type.
+
+To read these strings:
+
+yunits=strtrim(string(!b[0].yunits),2)  
+ytupe =strtrim(string(!b[0].ytype ),2)  
+
+To write these strings 
+
+!b[0].yunits=''                         
+!b[0].yunits='K'
+!b[0].ytype =''
+!b[0].ytype ='TB'
+
+y_units=['K','mK','Jy','mJy','micJy','MJy']
+y_type =['TA','TB','TA*','TMB','FLUX']
+
+y_axislabel=['Antenna Temperature','Brightness Temperature', $
+            "T!DA!N!U*!N","T!DMB!N",'FLUX']
+
+=====================================================================================

@@ -19,6 +19,10 @@ pro start_RTR,filename,help=help
 ;       25oct2012 tmb configured for OSC arm analysis 12B_294
 ; V7.0 03may2013 tvw - added /help, !debug
 ;
+; V8   20nov2018 tmb - tweaked for student use RTR would approve
+; V8.1 26may2020 tmb - setup for Nazar. Rood would approve.
+;      19may2021 tmb - setup for Spencer      "
+;
 ;-
 ;
 on_error,!debug ? 0 : 2
@@ -28,7 +32,7 @@ compile_opt idl2      ; all integers are 32bit longwords by default
 if keyword_set(help) then begin & get_help,'start_RTR' & return & endif
 ;
 print
-print,'Initializing TMBIDL for RTR'
+print,'Initializing TMBIDL for RTR guest'
 print
 ;
 ftype=99
@@ -84,7 +88,9 @@ tmb=create_struct(name='tmbidl_data',tmb,'data',fltarr(!data_points))
 ;
 @GLOBALS          ; initialize system variables
 ;
-;@INIT_DATA_FILES  ; define data files
+@INIT_DATA_FILES  ; define data files
+;
+package,1         ; HI models package from TVW
 ;
 !recs_per_scan=16
 gbt_win         ; initialize the plot window and iconify, perhaps
@@ -97,25 +103,52 @@ journal,jfile        ; starts a journal file = !journal
 ;cont      ; pick CONTinuum mode
 line       ; pick spectral LINE mode
 ;
-epoch='TLW'
+epoch='SI'  ; Spencer Ireland 
 start_epoch,epoch
 ;
-!config=5      ; C-band Orion Te Project
+!config=4      ; 11A_043 and 12A_114 3-He tuning 
 ;
-files          ; show which files are being used 
+sonline='ONLINE'
+soffline='OFFLINE'
+snsave='NSAVE'
+;
+fns='../data/nsaves/HIIregionsLTE.LNS'
+fnskey='../data/nsaves/HIIregionsLTE.LNS.key'
+;
+attach,sonline,ns12a
+attach,soffline,ns11a
+attach,snsave,fns,fnskey
+;online
+offline
+;
+files                           ; show which files are being used 
+;
 clrstk         ; must clear the STACK because IDL starts arrays at 0
 freexy
 ;
-ldata=tl01  ; s01 for 12B_129
-sonline='ONLINE'
-attach,sonline,ldata
-online
-nsdat='/data/gbt/te/nsaves/13B_189.LNS.dat'
-nskey='/data/gbt/te/nsaves/13B_189.LNS.key'
-snsave='NSAVE'
-attach,snsave,nsdat,nskey
-files
+clearset
+setrange,0,9999
+;setsrc,'S206'
+setsrc,'G29.9F'
+setid,'rx2'
+setpol,'L+R'
 ;
+;select
+;
+; speed things up by bypassing analysis
+goto,flush
+;
+get,3105 & hdr
+tintg=!b[0].tintg/3600. 
+;
+setx,1700,2700
+!nrset=4
+!nregion=[1700,1850,1967,2079,2286,2311,2467,2700]
+mk & xx & bbb,5,/nopause
+scaley & xx & zline
+rrlflag,dnmax=15,carbon=0
+print
+print,'Tintg = '+strmid(strtrim(tintg,2),0,5)+' hrs'
 ;
 goto,flush
 ;

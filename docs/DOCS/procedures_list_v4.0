@@ -1,0 +1,223 @@
+All these are v4.0 procedures.  They ALL need to be compared with the v5.0 procedures 
+to ensure that any v4.0 bug fixes get transmitted to v5.0.  This is necessary because
+v5.0 procedures started from v3.3 versions of the procs and v4.0 delevelopment had fixed
+many? (some, anyway) long-standing bugs.  alas, tmb, did not record these effectively
+=========================================================================================
+                                        CHECKED                MAJOR CHANGE & NOT TESTED
+-----------------------------------------------------------------------------------------
+                                        a91.pro*
+                                        a92.pro*
+                                        accum.pro*
+                                        acquire.pro*
+                                        addem.pro*
+                                        add.pro*
+AOIDL.INIT.V4.0
+AO.STARTUP.IDL.V4.0
+                                        area.pro*
+                                        attach.pro*
+                                        ave.pro*
+                                        avgfs.pro*
+                                        avgns.pro*
+                                        avgstk.pro*
+                                        avlog.pro*
+                                        axoff.pro*
+                                        axon.pro*
+                                        azxx.pro*
+                                        b115.pro*
+                                        b116.pro*
+                                        bam.pro*
+                                        bbb.pro*
+                                        bb.pro*
+                                        bias.pro*
+                                        bmark.pro*
+                                        boxcar.pro*
+                                        b.pro*
+                                        bsearch.pro*
+                                        bw.pro*
+                                        catns.pro*
+                                        cat.pro*
+                                        ccc.pro*
+                                        cgbt_win.pro*
+                                        chan.pro*
+                                        clearset.pro*
+                                        close_datafile.pro*
+                                        clr.pro*
+                                        clrstk.pro*
+                                        cmarker.pro*
+                                        comment.pro*
+                                        condar.pro*
+                                        continfo.pro*
+                                        cont.pro*
+                                        copy.pro*
+                                        curoff.pro*
+                                        curon.pro*
+                                                               date.pro*
+                                        daze.pro*
+                                        dcoff.pro*
+                                        dcon.pro*
+                                                               dcsub.pro*
+                                        decx.pro*
+                                        def_xaxis.pro*
+                                        disp.pro*
+                                        div.pro*
+                                        editns.pro*
+                                        elxx.pro*
+                                        epave.pro*
+                                        fetch.pro*
+                                        files.pro*
+                                        find_file.pro*
+                                        flagoff.pro*
+                                        flagon.pro*
+                                        flag.pro*
+                                        flg_id.pro*
+                                        freex.pro*
+                                        freexy.pro*
+                                        freey.pro*
+                                        freq.pro*
+                                        fslide.pro*
+                                        fs.pro*
+                                        g131.pro*
+                                        g132.pro*
+                                                               ../v4.0/gauss_comps.pro*
+                                        gauss.pro*
+                                        gbtrestore.pro*        renamed tmbrestore.pro
+                                        gbtsave.pro*           renamed tmbsave.pro
+                                        gbt_win.pro*
+                                        get_clr.pro*
+                                        getns.pro*
+                                        getoffline.pro*
+                                        getoff.pro*
+                                        getonline.pro*
+                                        geton.pro*
+                                        get.pro*
+                                        get_scan.pro*
+                                        ggg.pro*
+                                        gg.pro*
+                                        g.pro*
+                                        h115.pro*
+                                        h91.pro*
+                                        h92.pro*
+                                        hdr.pro*               was modified for GRS
+                                        he3.pro*
+                                        hepp.pro*
+                                        hline.pro*
+                                        idchan.pro*
+                                        idval.pro
+IDL.INIT.V4.0*
+                                        info.pro*
+init_bozo_data.pro
+                                        init_data.pro*
+                                        init_NSAVE.pro*
+                                        killwin.pro*
+                                        ksr.pro*
+                                        kursor.pro*
+                                        lastx.pro*
+                                        lastxy.pro*
+                                        lasty.pro*
+                                        line.pro*
+                                        list.pro*
+                                        lookav.pro*
+                                        look.pro*
+                                        make_Cdata.pro*
+                                        make_data.pro*
+                                        make_nsave.pro*
+                                        make_ONLINE.pro*
+                                        mask.pro*
+                                        mgauss.pro*
+                                        minus.pro*
+                                        mk.pro*
+                                        mrset.pro*
+                                        mult.pro*
+                                        nrfi.pro*
+                                        nroff.pro*
+                                        nron.pro*
+                                        nrset.pro*
+                                        nslog.pro*
+                                        nsoff.pro*
+                                        nson.pro*
+                                        orthofit.pro*
+                                        pause.pro
+                                        pcircle.pro    <= v4.0 procedure for GRS
+                                        pltChdr.pro*
+                                        pltg.pro*
+plt_grshdr.pro<= v4.0 procedure for GRS
+                                        plthdr.pro*
+                                        plus.pro*
+position.pro  <= v4.0 procedure for GRS
+                                        printhdr.pro*
+                                        printoff.pro*
+                                        printon.pro*
+                                        procs.pro*
+                                        psplot.pro*
+                                        ps.pro*
+                                        putavns.pro*
+                                        putns.pro*
+                                        qav.pro*
+                                        qlook4.pro*
+                                        qlook.pro*
+                                        qqq.pro*
+                                        radiom.pro*
+                                        raxx.pro*
+                                        rec_info.pro*
+                                        reshow.pro*
+                                        rfi.pro*
+                                        rms_mask.pro*
+                                        rms.pro*
+                                        rxidrec.pro*
+                                        scale.pro*
+                                        sd2Cgbt.pro*
+                                        sd_hdr.pro*
+                                        sd_to_gbt.pro*
+                                        selectns.pro*
+                                        select.pro*
+                                        setid.pro*
+                                        setline.pro*
+                                        setns.pro*
+                                        setplot.pro*
+                                        setpol.pro*
+                                        setprinter.pro*
+                                        set.pro*
+                                        setrange.pro*
+                                        setrec.pro*
+                                        setscan.pro*
+                                        setsource.pro*
+                                        setsrc.pro*
+                                        settype.pro*
+                                        setx.pro*
+                                        setxy.pro*
+                                        sety.pro*
+                                        show.pro*q
+                                        smooth.pro*
+                                        smo.pro*
+                                        srcvloff.pro*
+                                        srcvlon.pro*
+                                        srcvl.pro*
+start_bozo.pro
+                                        start_day.pro*
+                                        start_epoch.pro*
+start_gbt.pro*
+start_grs.pro*
+                                        start_src.pro*
+STARTUP.IDL.V4.0*  
+                                        sub.pro*
+                                        syms.pro*
+                                        tagid.pro*
+                                        tagpol.pro*
+                                        tagtype.pro*
+                                        tellstk.pro*
+                                        th_rms.pro*
+tmb_data  SUCKS BIG TIME:  !DATA_POINT MUST BE 8 BYTES NOT 4....SIGH
+                                        tp.pro*
+                                                               unmk.pro*
+                                        update.pro*
+                                        velo.pro*
+vgrs.pro* <= v4.0 procedure for GRS
+                                        wham.pro*
+                                        which.pro*
+                                        wreset.pro* 
+                                        xrfi.pro*
+                                        xroll.pro*
+                                        xx.pro*
+                                        zline.pro*
+                                        zloff.pro*
+                                        zlon.pro*

@@ -1,0 +1,108 @@
+
+Tim Robishaw:
+
+The way to find whether a specific routine has been compiled is as so (if you
+don't know ahead of time whether it's a procedure or a function):
+
+IDL> help, NAME='prc_name', /PROCEDURES, /FUNCTIONS
+
+which can be written with RSI-prevention as:
+
+IDL> help, n='prc_name', /proc, /func
+
+
+Also, years of knowledge and testing went into a routine I've included with this
+email.  It's called WHICH and works like the unix command.  If you type
+
+IDL> doc_library, 'which'
+
+you'll find a load of documentation on how to use it.  It really helps when you
+start to get redundantly-named IDL routines, which happens now and then.  This
+routine will tell you which of the redundantly-named modules is currently
+compiled.
+
+-------------------------------------------------------------------------------------
+
+bob and dana
+
+writing my workshop comments and sending them off on Friday got me back to the
+IDL package and i spent some time over the weekend writing new code.
+
+i found some bugs, especially in CLEARSET which suddenly seemed to be an
+old version that neglected to reset the !pol global...
+
+i will put the fixed versions in /users/tbania/idl/v3.2/  you guys will have
+to fetch them from there for your versions.
+
+i am, in fact, working on v3.3 which already includes:
+
+1. all of rtr's averaging routines, slightly enhanced, as part of the general
+   package.  by the way, the latest version of BAM has the additional feature
+   of asking whether you want to keep, discard, or deal with RFI.  if RFI you
+   then have a choice of removing a simple, single spike or a more complex
+   region that is denoted by mrset. once removed, you are looped back and
+   asked if this RFI-excised spectrum should be kept, discarded, or have
+   more RFI processing....
+
+2. two new globals:   !print  a flag to toggle printer (i.e. BW) graphics
+                      !tp     a flag to toggle i/o between TP and FS data
+
+3. some new commands:
+
+   TP  toggle to !tp=1   FS toggle to !tp=0
+   PRINTON/PRINTOFF have been modified to toggle !print accordingly   
+
+   printhdr.pro  ---  plot header but all in monochrome BW so it looks nice
+                      on a hardcopy.  SHOW has been modified to look to
+                      see state of !tp and use the correct plot header .pro
+
+   pause,ians    ---  because i was always forgetting the command to read
+                      a single keyboard character i wrote this which can
+                      be used to pause execution and, if you want, return
+                      ians=get_kbrd(1) value.  a <CR> resumes execution
+                      no matter what
+
+   acquire,rec_no --- uses !tp state to either fetch,rec_no or get,rec_no
+                      am slowly replacing this everywhere the current code
+                      uses FETCH.  once done this will make the code completely
+                      general vis a vis analyzing TP vs FS data...
+
+   avgstk,arg   ---   new general version 
+
+ ;   avgstk.pro   ACCUM and AVE the records in the STACK
+;   ----------
+;                'arg' controls averaging process:
+;                 = 0 or none => ACCUM and AVE all records in STACK
+;                 = 1         => ACCUM and AVE STACK records with editing
+;                                displays each record which can be 
+;                                discarded or edited for RFI
+                            i.e. invokes BAM
+;                 = 2         => ACCUM and AVE all NSAVE locations in STACK   
+                            i.e. invokes AVGNS
+;                 = else      => Displays MENU of options                   
+;                     
+
+------------------------------------------------------------------------------------
+
+Finally, anent the IDL workshop:  it is clear that NRAO will not be changing 
+either the 'cal' or 'avg' modes of SDFITS.  it is also clear, maddalena agreed
+with me, that the 'avg' mode does not have enough information to deal with 
+the correct folding of FS data....  so we will have to work with 'raw' data,
+something which we have not ever addressed....
+
+The thing that finally broke my spirit was my belated realization of what they
+had done:  separated what is to me a critical part of the I/O, the creation
+of this fancy index table for direct access i/o OUTSIDE of IDL...  as stated,
+this has drastic ramification in regard to portability, generality, and utility.
+
+but, then, they threw a lot of sit at us all at once, from a total vacuum.
+
+another sad realization was that these were talks they had already given.
+they were the sort of talks that one gives to review panels, not colleagues
+working on a common software package.  the only one who showed lines of code
+was Marganian and his code scared me...
+
+arrrgggghhhhhh
+
+-tmb
+

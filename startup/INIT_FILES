@@ -21,9 +21,9 @@ defsysv, '!online_data',   '../data/line/Ldata.tmbidl'      ; <== ONLINE data fi
 defsysv, '!offline_data',  '../data/continuum/Cdata.tmbidl' ; <== OFFLINE data file name
 defsysv, '!nsavefile',     '../data/nsaves/nstest.LNS'       ;     NSAVE file name 
 defsysv, '!nslogfile',     '../data/nsaves/nstest.LNS.key'   ;     nsave KEY file 
-defsysv, '!plot_file',     '../../figures/tmbidl.ps'           ;  PLOT file
-defsysv, '!plotfile_default','../../figures/tmbidl.ps'         ;  Default PLOT file name
-defsysv, '!jpeg_file',     '../../jpeg/tmbidl.jpg'             ;  default JPEG file
+defsysv, '!plot_file',     '../figures/tmbidl.ps'           ;  PLOT file
+defsysv, '!plotfile_default','../figures/tmbidl.ps'         ;  Default PLOT file name
+defsysv, '!jpeg_file',     '../jpeg/tmbidl.jpg'             ;  default JPEG file
 defsysv, '!jrnl_file',     '../saves/journal.dat'              ;  default JOURNAL file
 defsysv, '!save_idl_state','../saves/state.dat'                ;  file with vars + !vars
 defsysv, '!save_idl_procs','../saves/procs.dat'                ;  file with *.pro  

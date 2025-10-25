@@ -1,0 +1,62 @@
+=====================================================================
+    USING 'PAUSE' COMMAND FOR INTERACTIVE QUERY/RESPONSE CODE
+=====================================================================
+
+We all write query/response code for data analysis.  For example: 
+............................................
+print,'Save these data? (y/n)' 
+ans=' '
+read, ans, prompt='Could ask the question this way too'
+if StrUpCase(ans) eq 'Y' then putns,!lastns
+............................................
+
+This construction works just fine, but it requires a <CR>
+to work.  Typing a lot of <CR>'s is boring.  A more
+efficient way to do this task is to use the get_kbrd(1)
+function which fetches the first keyboard character after
+its execution and returns it: ans=get_kbrd(1)
+
+There has long been a TMBIDL procedure to do this, PAUSE,
+and I have now made it general so that it returns that
+keyboard character as both a string (character) AND an
+integer (if conversion is possible).  So it can be used
+for y/n queries as well as numerical input such as the
+number of NREGIONs.
+
+;+
+;NAME
+;   PAUSE
+;  
+;            ===============================================
+;            Syntax: pause, character_answer, integer_answer
+;            ===============================================
+;
+;    pause   Pause IDL execution and read single character 
+;    -----   from the keyboard.
+;            Returns the answer as both a character AND integer
+;            (if conversion possible, else integer_answer=-1)
+;
+;    ==> VERY USEFUL FOR QUERY/ANSWER CODING AS IT DOES NOT <==
+;        REQUIRE A <CR> TO GET THE ANSWER AS IS THE CASE FOR 
+;        'READ'            
+;
+; V5.0 July 2007
+; V5.1 30jul08 tmb Made more flexible by adding return of character
+;                  and integer
+;
+;-
+
+So the code above now becomes:
+............................................
+print,'Save these data? (y/n)' 
+pause,ans
+if StrUpCase(ans) eq 'Y' then putns,!lastns
+............................................
+
+No <CR> is required and we have reduced the number of keyboard
+entries by a factor of 2.
+
+I HAVE COPIES THIS OVER TO THE tbania ACCOUNT IN GREEN BANK:
+
+/users/tbania/idl/tmb/pause.pro
+

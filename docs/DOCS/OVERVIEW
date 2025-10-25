@@ -1,0 +1,360 @@
+-----------------------------------------------------------------------------------
+       TMBIDL SINGLE DISH RADIO ASTRONOMY DATA REDUCTION PACKAGE
+-----------------------------------------------------------------------------------
+              v3.0  June 2004 T. M. Bania, Institute for Astrophysical Research
+              v3.1  July 2004              Boston University
+              v3.3  December 2004
+              v4.0  July 2006
+              v5.0  August 2007
+-----------------------------------------------------------------------------------
+   IDL comments
+-----------------------------------------------------------------------------------
+
+*  IDL commands are NOT case sensitive so 'show' and 'SHOW' do the same thing.
+
+*  Below is the list of IDL special characters.  Do not use them unless you know IDL.
+   ! ' ; $ " . & : * @ ? ->
+
+*  To spawn a Unix command from within IDL:  $pwd   
+            or SPAWN, command  where 'command' is a string: 'cp file1 file2'
+   To execute an IDL script batch file: @file_name_of_script
+   To execute several IDL commands on a single command line:  cmd1 & cmd2 & cmd3 & 
+
+*  Commands in this package are IDL procedures (proc_name.pro).  Execute any 
+   command by inputing proc_name at the IDL command line.  Arguments to IDL 
+   commands must be delimited by commas:  proc_name,arg1,arg2,arg3, etc. 
+
+*  This package uses a great many IDL system variables, !sys_var_names, which have
+   global scope to interconnect the procedures (commands).
+
+*  If a procedure abends, always issue an IDL 'retall'  "return all" command
+   This is the equivalent of the CLASS necessity of issuing a lot of "quit" commands
+   to ensure that you return back to the top level of execution
+
+*  If you change a procedure, make sure to recompile it explicity via the command:
+   .compile full-path-name/xxx.pro   to recompile procedure xxx
+   IDL will NOT dynamically recompile any procedure whose name matches that of an already 
+   compiled procedure, so you must force things with an explicit recompilation.  
+   If your Unix setenv IDL_PATH  is OK, then .compile  xxx.pro is OK...
+   N.B. IDL has a strange relationship between saved .pro files.  Sometimes it will
+   not pick up the changed file during a recompilation.  If this happens, exit
+   and restart IDL.
+
+*  To learn about what has been compiled try:  'help' at the command line for all procs
+                                               'help,prc_name' for a specific command
+                                               do NOT expect too much
+
+   Also try: help, n='prc_name', /proc, /func 
+             to learn about procedure pr0c_name be it procedure or function
+
+   There is also:  which,'pr0c_name' 
+             This comes with v5.0 and was written by Tim Robishaw.   
+
+===================================================================================
+-----------------------------------------------------------------------------------
+TMBIDL v5.0 :  
+     v1.0, called HE3IDL, was originally written for the 3-Helium Project on the 
+     NRAO GBT and it inspired the NRAO to write GBTIDL.
+     v5.0 is capable of analyzing data from a variety of sources in including
+     the GBT, Arecibo, the NRAO 140 Foot, and the BU-FCRAO Galactic Ring Survey.
+ See ../v5.0/DOCS/TMBIDL.V5.0
+-----------------------------------------------------------------------------------
+===================================================================================
+
+*  The system has been written to look and feel like the old NRAO UniPops package.
+   If you knew UniPops, when in doubt, pretend that the command does the same thing.
+
+*  In IDL the only straightforward way for variables to have global scope is to define
+   them to be system variables.  We have the following intrinsic data structures defined
+   as system variables:
+
+defsysv,'!b',replicate({tmbidl_data}, 15)   ;  define 16 system buffers 
+        ;  each is the {tmbidl_data} structure format 
+        ;  each holds a header and a spectrum
+;
+defsysv,'!rec',replicate({tmbidl_data}, 1)  
+        ;  global for a single {tmbidl_data} structure
+
+*  All the analysis is done with the !b[] buffers.  This means that one can easily
+   define other {data} structures and all the procedures will work if {data} contains
+   certain required elements.
+;
+;    !b[0]  --  working buffer:  everything invokes what is in here
+;    !b[1]  --  BMODEL and GMODEL buffer 
+;    !b[2]  --  copy of !b[0] during BASE and GAUSS
+;    !b[3]  --  ACCUM buffer
+;    !b[4]  --  AVE buffer:  copy of last AVE 
+;    !b[5]  --  ON  buffer:  copy of ON scan
+;    !b[6]  --  OFF buffer:  copy of OFF scan
+;    !b[7]  --  PSW buffer:  copy of (ON-OFF)/OFF 
+;    !b[8]  --  SMOOTH buffer:  copy of data before any smoothing operation
+;               GAUSS: difference between DATA - GMODEL
+;    !b[9]  --  SHOW buffer: copy of latest SHOW 
+;
+;    buffers 10 to 15 are scratch buffers at present.  use them freely.
+;
+-----------------------------------------------------------------------------------------------
+
+*  The package is started via the procedure START.  
+   See ../v5.0/DOCS/INSTALL.v5.0 for more information and instructions on how to 
+   define a useful alias 'inittmbidl'.
+
+*  For GBT data START looks for an INFILE and, if provided as an SDFITS file, then 
+   the GBT data are converted to an internal IDL data structure format named 
+   {tmbidl_data} and written to an external file. 
+;
+   V5.0 expects the SDFITS data to be avg.acs.fits data (-mode=avg -backends=acs)
+   ---------------------------------- ===========================================
+   This is done at startup via the command MAKE_ONLINE which creates the ONLINE data file.
+   TMBIDL makes this a direct access file using the IDL ASSOCIATE command.
+
+*  Initially TMBIDL scans the SDFITS FITS file and determines the size of the data 
+   array for the spectra.  TMBIDL supports only a *single* data array size  
+   because ASSOCIATE direct access files must have a fixed length.  One can analyze
+   different data file sizes by exiting and then reentering TMBIDL.
+
+*  After the data array size is determined, at startup the internal data structure 
+   {tmbidl_data} is defined as is the rest of TMBIDL:  global variables, an IDL journal
+   file session, etc.  One is given the opportunity to create an ONLINE data file
+   containing the SDFITS FITS data in {tmbidl_data} format as well as an NSAVE file which
+   allows one to save processed spectra in an external NSAVE file in {tmbidl_data} format.
+   This latter feature makes TMBIDL fully re-entrant.
+
+*  One can also create an OFFLINE data file which has {tmbidl_data} format data by definition.
+   This allows one to use the ATTACH command to use all TMBIDL SELECT search capabilies
+   to search for and process data from different observing runs.  One toggles between 
+   ONLINE and OFFLINE data files via just those commands.
+
+*  TMBIDL allows for continuum processing capability during the same session
+   as spectral line processing.  Toggle between via LINE and CONT.  The CONTinuum data are
+   packed into the {tmbidl_data} structure and operate on FITS files created via SDFITS for
+   the GBT's DCR continuum backend via the -mode=cal -backends=dcr processing options.
+                                           =======================
+
+*  v5.0 has added capabilities, most importantly an HISTORY and ARCHIVE functionality.
+   See ../v5.0/DOCS/TMBIDL.V5.0
+
+--------------------------------------------------------------------------------------------------
+The current definition of {tmbidl_data} is comprised of the 1024 byte v5.0
+header plus the data array which is concatenated to the header at startup 
+when the number of !data_points is determined.  The v5.0 header is:
+;
+;  v5.0  July 2007  :  !data_points to 0L precision was NOT a bug: 0L is 4 bytes
+;                      ADDED: UniPops, continuum, and Y-axis variables
+;
+tmb = {tmbidl_header,    $            ;  # bytes -> # bytes
+       source:bytarr(32), $           ;    32          32   source name
+       observer:bytarr(32), $         ;    32          64   observer ID
+       obsid:bytarr(32), $            ;    32          96   observation description
+       scan_num:0L, $                 ;     4         100   scan number 
+       last_on:0L,  $                 ;     4         104   last ON  scan: PS
+       last_off:0L, $                 ;     4         108   last OFF scan: PS
+       procseqn:0L, $                 ;     4         112   procedure sequence #
+       procsize:0L, $                 ;     4         116   # scans in procedure
+       pol_id:bytarr(4), $            ;     4         120   polarization ID string
+       line_id:bytarr(32), $          ;    32         152   line ID via corr sampler 
+       scan_type:bytarr(32), $        ;    32         184   scan type ON/OFF etc
+       lst:0.0D, $                    ;     8         192   LST at scan start in sec
+       date:bytarr(32), $             ;    32         224   date/time string
+       frontend:bytarr(16), $         ;    16         240   frontend ID string
+       ra:0.0D, $                     ;     8         248   RA in degrees       
+       dec:0.0D, $                    ;     8         256   DEC in degrees
+       epoch:2000.0D, $               ;     8         264   EPOCH of ra/dec
+       l_gal:0.0D, $                  ;     8         272   l_gal in degrees
+       b_gal:0.0D, $                  ;     8         280   b_gal in degrees
+       hor_offset:0.0D, $             ;     8         288   map horizontal offset pos'n
+       ver_offset:0.0D, $             ;     8         296   map vertical offset position
+       az:0.0D, $                     ;     8         304   AZIMUTH in degrees
+       el:0.0D, $                     ;     8         312   ELEV in degrees
+       vel:0.0D, $                    ;     8         320   Source velocity m/sec
+       sky_freq:0.0D, $               ;     8         328   center frequency Hz  
+       rest_freq:0.0D, $              ;     8         336   rest frequency at band center
+       ref_ch:0.0D, $                 ;     8         344   reference ('center') channel
+       delta_x:0.0D, $                ;     8         352   delta freq of x-axis in Hz 
+       vel_def:bytarr(8), $           ;     8         360   velocity reference frame ID  
+       vframe:0.0D, $                 ;     8         368   frame radial velocity m/sec
+       rvsys:0.0D, $                  ;     8         376   Vsource - Vtelescope  m/s 
+       bw:0.0D, $                     ;     8         384   bandwidth in Hz       
+       tsys:0.0D, $                   ;     8         392   system temperature in Kelvin
+       tsys_on:0.0D, $                ;     8         400   Tsys ON source/freq
+       tsys_off:0.0D, $               ;     8         408   Tsys OFF source/freq
+       tcal:0.0D, $                   ;     8         416   cal value in Kelvin
+       tintg:0.0D, $                  ;     8         424   effective integ. time sec
+       feed:0.0D, $                   ;     8         432   signal feed number
+       srfeed:0.0D, $                 ;     8         440   reference feed number 
+       beamxoff:0.0D, $               ;     8         448   beam XEL offset in degrees
+       beameoff:0.0D, $               ;     8         456   beam EL offset  in degrees
+       freqoff:0.0D, $                ;     8         464
+       sideband:bytarr(4), $          ;     4         468   resulting sideband U/L
+       data_points:0L,           $    ;     4         472   # data points in spectrum 
+       calfact:bytarr(8), $           ;     8         480   140-ft calibration factor
+       calstat:bytarr(32), $          ;    32         512   calibration status string
+       dstat:bytarr(32), $            ;    32         544   data reduction status
+       rxobs:bytarr(16), $            ;    16         560   Rx combo ID string
+       comment:bytarr(32), $          ;    32         592   e.g. 'solid' detection    
+       cmt:bytarr(16), $              ;    16         608   may not be used at all
+       yunits:bytarr(8), $            ;     8         616   Y-AXIS UNITS
+       ytype:bytarr(8), $             ;     8         624   Y-AXIS Type, e.g. T_A
+       history:bytarr(400) $          ;   400        1024   annotation string   
+}                        ; END OF DEFINITION
+; The data array is now concatenated to this header in the start_PACKAGE.pro
+;
+;      data:fltarr(!data_points) $ ;   16,384      17,408   the data array    ;  
+;
+;  --> uses !data_points value to set size of data array
+;  --> size = 4bytes * !data_points : 4 x 4096 = 16,384 bytes 
+;
+;      unformated read/write files and the ASSOC IDL command all need for
+;      the data to have fixed length records for maximum utility
+;
+;      thus all string variables from SDFITS are stored here as byte
+;      arrays of ASCII codes with one ASCII character coded by each
+;      byte.  note that we are keeping this structure aligned on
+;      16 byte boundaries for obvious reasons
+;
+;      all declariations match SDFITS precision
+;
+;  V5.0 July 2007  modifications and additions to this structure include:
+;
+;  1. A smaller 'history', but header size is still 1024 bytes.
+;  2. Additional header variables for CONTINUUM data analysis.  
+;  3. Additional header variables for UniPops archival data.
+;  4. Additional header variables for Y-axis units and type.
+;
+----------------------------------------------------------------------------------------
+Documentation for v5.0 is still under construction.
+
+
+Descriptions for the TMBIDL Version 3.3 procedures are:
+../v5.0/DOCS/PROCEDURES_LIST_V3.3
+
+====>  The file ../v5.0/DOCS/html/TMBIDL_V5_0.html  <====
+
+GIVES WEB BROWSER ACCESS TO ALL OF THE V5.0 DOCUMENTATION 	
+
+========================================================================================
+
+The following procedures are defined in the v3.0 system.  N.B. Other procedures 
+are also invoked and defined, but they should be transparent to the user.  
+
+At present see the HTML document for the latest list of v5.0 procedures.
+
+================================================================================
+================================================================================
+ACCUM     ADD        ADDEM      ATTACH   AVE      AVGSTK    AZXX       
+B         BB         BBB        BIAS     BMARK    BSEARCH   BOXCAR
+CAT       CCC        CHAN       CLEARSET CLRSTK   COMMENT   CLOSE_DATAFILE
+          CONDAR     CONTINFO   CONT     COPY     CUROFF    CURON     
+          CGBT_WIN   CGG 
+DATE      DEF_AXIS   DCSUB      DCOFF    DCON     DECX      DISP     DIV    
+          DISPLAY  
+ELXX        
+FETCH     FIND_FILE  FILES      FLAG     FLAGOFF  FLAGON    FLG_ID   FREEX  
+          FREEXY     FREEY      FREQ
+G         GAUSS      GBTRESTORE GBTSAVE  GBT_WIN  GET       GETNS    GETOFF 
+          GETON      GETONLINE  GETOFFLINE        GET_SCAN  GG       GGG                        
+H115      H91        H92        HDR      HE3      HLINE
+IDCHAN    INFO       INIT_DATA  INIT_NSAVE
+KILLWIN   KONDAR     KSR        KURSOR          
+LASTX     LASTY      LASTXY     LINE     LIST     LOOK      LOOKAV
+MAKE_DATA MAKE_NSAVE MAKE_CDATA MAKE_ONLINE       MULT
+          MASK       MGAUSS     MINUS    MK       MRDFITS   MRSET
+NROFF     NRON       NRSET      NSOFF    NSON     NSLOG     NRFI
+ONLINE    OFFLINE    ORTHOFIT          
+PLTG      PLTHDR     PLUS       PRINTOFF PRINTON  PROCS     PS      
+          PLTCHDR    PSOFF      PSON     PSPLOT   PUTNS 
+QAV       QLOOK      QLOOK4     QQQ
+RADIOM    RAXX       REC_INFO   RESHOW   RMS      RXIDREC   RFI     
+SCALE     SD_HDR     SD_TO_GBT  SD2CGBT  SELECT   SET       SETID   SETCOLORS
+          SETPLOT    SETRANGE   SETREC   SETSCAN  SETSRC    SETTYPE SETPOL
+          SETXY      SETX       SETY     SHOW     SMO       SMOOTH  SRCVL   
+          SRCVLON    SRCVLOFF   SUB      SYMS     START_GBT SETPRINTER 
+TAGID     TAGTYPE    TAGPOL     TELLSTK  TH_RMS          
+UNMK      UPDATE         
+VELO
+WRESET
+XROLL     XX
+ZLINE     ZLOFF      ZLON
+================================================================================
+================================================================================
+The vast majority of procedures operate on the data in the !b[0] buffer.
+Some use the other buffers for temporary use and/or results of fits.
+
+Documentation is in the directory:  ../v5.0/DOCS/
+  (Look it its subdirectories if things seem missing.)
+Procedures are in the directory:    ../v5.0
+............................................................................
+INSTALL_V5.0  tells you how to install this package on your local system.
+............................................................................
+............................................................................
+OVERVIEW gives general information about using IDL together with a global
+view of the structure of this software package. 
+............................................................................
+............................................................................
+COOK_BOOK_V3.3 gives you a user-friendly tutorial on how to use TMBIDL.  
+
+To fully utilize the recipes you will need to have access to the 
+sample 3He data set it uses.  In Green Bank this SDFITS file is named
+'/users/tbania/idl/data/Feb04.avg.acs.fits'.  
+
+To access this file, after IDL is started issue the command:
+
+start_gbt,'/users/tbania/idl/data/Feb04.avg.acs.fits'
+
+............................................................................
+............................................................................
+COMMANDS.V3.3 lists all the commands of v3.3 and gives a short description of
+their function.  The commands are grouped according to their functionality. 
+............................................................................
+............................................................................
+PROCEDURES_LIST_V3.3 gives a full description of all the commands in v3.0
+listed alphabetically. 
+............................................................................
+............................................................................
+REAL_TIME and ../v5.0/DOCS/SDFITS/SDFITS-TEST will describe how to run 
+SDFITS at the GBT and look at your data in real time
+............................................................................
+............................................................................
+IMPORT_DATA_V3.3 describes how to import other single dish data into TMBIDL.
+This information is dated: consult the ../unipops directory for a template
+for conversion.
+............................................................................
+qls............................................................................
+CONTINUUM.V5.0 describes the procedures needed to analyze DCR continuum data.
+............................................................................
+............................................................................
+FLAGS.V5.0 describes the Boolean flags used by the v5.0 package to control 
+various behaviors of the commands.
+............................................................................
+............................................................................
+PRINTING tells you how to get hardcopy output from this package.
+............................................................................
+............................................................................
+TMBIDL.V5.0 and V5.0.mods describe v5.0 changes from previous versions of 
+TMBIDL.  Look for NOTES in ../v5.0/DOCS and its subdirectories for changes
+in previous versions.
+............................................................................
+****************************************************************************
+****************************************************************************
+
+HTML  HELP  EXISTS:  SEE  ../v5.0/DOCS/html/TMBIDL_V5_0.html
+
+Provides hypertext links to all the text documents in the ../v5.0/DOCS
+directory.  It also provides hypertext links to all the TMBIDL commands
+as well as links to the .pro procedure files themselves.
+
+****************************************************************************
+****************************************************************************
+
+NOT YET IMPLEMENTED IS: 
+
+../v5.0/DOCS/TMBIDL_LIBS_V5_0.html
+
+    Provides hypertext links to all JHU ASTROLIB procedures as well as
+    the TeXtoIDL package procedures.
+
+****************************************************************************
+****************************************************************************
+TO GENERATE THESE FILES LOCALLY SEE: ../v5.0/DOCS/CREATE.HTML.V5.0
+****************************************************************************
+****************************************************************************

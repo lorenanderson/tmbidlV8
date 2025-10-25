@@ -1,0 +1,39 @@
+;==============================================================
+; GBT ACS 3_Helium Data Analysis Package --
+;v7.0 july 2013 tmb
+;v8.0 jan  2019 tmb
+;     jul  2019 tmb added dsb code
+;25jul2019 tmb added tweaked version of hepp.pro from tmb sandbox   
+;25may2020 tmb added plotpn.pro dnlabel.pro rrlFlag.pro 
+;==============================================================
+;--------------------------------------------------------------
+;
+oldpath=!path
+local_TMBIDL=getenv('LOCAL_TMBIDL')
+;
+path=local_TMBIDL+'source/he3/pro/'
+!path=path
+;
+resolve_routine,'epav',/either,/compile      ; TMB epoch averager with editing
+resolve_routine,'lookhe',/either,/compile    ; Looks at 3He spectra
+resolve_routine,'dohe',/either,/compile      ; Analyzes 3He
+resolve_routine,'hephotom',/either,/compile  ; Analyzes H91 alpha
+; dsb code
+resolve_routine,'he3spectra',/either,/compile   ;
+resolve_routine,'he3shiftave',/either,/compile  ;
+resolve_routine,'he3shiftplot',/either,/compile ;
+resolve_routine,'writespectrum',/either,/compile ;
+resolve_routine,'hepp',/either,/compile ;
+resolve_routine,'dnlabel',/either,/compile ;
+resolve_routine,'rrlfLag',/either,/compile ;
+resolve_routine,'plotpn',/either,/compile ;
+resolve_routine,'plothe',/either,/compile ;
+resolve_routine,'fwhm',/either,/compile ;
+resolve_routine,'doit',/either,/compile ;
+resolve_routine,'width',/either,/compile ;
+resolve_routine,'g',/either,/compile ;
+;
+; now put !path back to original
+;
+!path=oldpath
+;

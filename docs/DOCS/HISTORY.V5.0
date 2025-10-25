@@ -1,0 +1,107 @@
+====================================================================================
+              HISTORY  SYSTEM THAT STORES AND RECOVERS 
+        ANALYSIS INFORMATION AND BASELINE AND GAUSSIAN FITS 
+
+        STORES THIS INFORMATION IN !b[0].history
+   
+TMBIDL V5.0 July 2007
+====================================================================================
+
+V5.0 now has the ability to store and recover baseline and gaussian
+fit information that is attached to a single spectrum in the header
+variable !b[0].history  The 'comment' command also stores a message 
+string in !b[0].history.  'comment' can be used alone, but MUST be
+executed after 'history' if you want to store both. 
+
+Specifically, COMMENT.PRO writes to !b[0].history in a manner that is
+compatible with the HISTORY/REHASH procedures.  BUT THIS ONLY WORKS IF
+YOU EXECUTE 'HISTORY' *BEFORE* YOU EXECUTE 'COMMENT'.  If you want
+both a HISTORY of baseline and gaussian fits AND a COMMENT wherein all
+this information can be recovered via REHASH, you MUST execute in the
+order:
+
+HISTORY COMMENT REHASH
+
+COMMENT automatically adjusts the 'size' variable (the size in bytes
+of the history record string) to account for its own size.  REHASH
+then recovers the fit information and the comment.
+
+On the other hand, if you only want to add a comment, then COMMENT
+away, TMBIDL stuffs the string into !b[0].history.  To recover it:
+
+comment=strtrim(string(!b[0].history),2)
+
+If you, however, then execute HISTORY, this comment will be overwritten.
+
+-----------------------------------------------------------------------
+;   history -- archives information in the header 'history' string: 
+;   -------    size,nfit,nunit,nrset,nregion,ngauss,a_gauss, g_sigma 
+;
+;              'size' is size (bytes) of this information
+;              'nunit' are the NREGION units
+;  if !flag OR !verbose then prints this information to screen
+;
+'history' checks to see if there already is information and asks that
+you confirm that you really do want to overwrite it.
+----------------------------------------------------------------------
+
+;   rehash,reset  -- recovers !rec.history information:
+;   ------------  size,nfit,nunit,nrset,nregion,ngauss,a_gauss, g_sigma 
+;     if reset=1 then puts these data into the relevant system variables
+;                 Also recovers any 'comment' if there is one.
+;               
+;         ==> default is NOT to do this
+----------------------------------------------------------------------
+;
+;   comment.pro   Writes a string into !b[0].history for annotation.
+;   -----------   msg_max character maximum from {tmbidl_data};  
+;                 routine truncates to fit.
+;
+;          Syntax: comment,msg  <== 'msg' is a string
+;          ==========================================
+----------------------------------------------------------------------
+
+Here is what is currently being stored. !b[0].history is 400 bytes max.
+
+182 12 CHAN  3
+  1250  1554  1766  1937  2091  2500
+ 2
+    0.8610  1655.7712   100.9526
+    0.6512  2014.8418    89.6156
+
+    0.0201     1.1539     2.7173
+    0.0214     1.4406     3.4300
+
+
+In order these things are:
+
+number of bytes in this history = 182
+nfit=12
+units of NREGIONS = channels  (can store in any valid def_xaxis.pro mode
+nrset=3
+NREGIONS=  1250  1554  1766  1937  2091  2500
+ngauss=3
+Gauss1   peak center fwhm
+Gauss2    "     "     "
+sigmas1
+sigmas2
+
+this used less than half (45% of 'history') 
+
+
+Here is a 'rehash' of an NSAVE that I stored, together with a comment:
+
+TMBIDL-->rehash
+298 12 CHAN  3
+  1250  1775  1972  2084  2293  2500
+ 3
+    8.0985  1835.3943    18.5042
+   13.9295  1904.6062    64.3683
+  154.1100  2188.7229    74.5806
+
+    1.0028     1.1425     2.7356
+    0.5435     1.2419     3.0998
+    0.4966     0.1178     0.2700
+
+COMMENT The quick brown fox jumped the lazy dog.
+

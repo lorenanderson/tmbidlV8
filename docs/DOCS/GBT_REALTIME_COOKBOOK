@@ -1,0 +1,105 @@
+======================================================================================
+ TMBIDL v5.0  GBT REALTIME COOKBOOK
+======================================================================================
+
+1. Before observing run change cfile and lfile to correct values in
+   
+   /users/tbania/idl/v5.0/STARTUP.IDL.V5.0
+
+   cfile="/home/scratch/dbalser/gbtdata/te/AGBT07C_043_05/AGBT07C_043_05.cal.dcr.fits"
+   lfile="/home/scratch/dbalser/gbtdata/te/AGBT07C_043_05/AGBT07C_043_05.avg.acs.fits"
+ 
+2. Change the observing epoch !this_epoch variable in:
+
+   ../idl/v5.0/start_GBT.pro 
+
+   epoch="JA08"
+   start_epoch,epoch
+
+3. At observing start up REMEMBER TO RESET THE SCAN NUMBER! 
+
+4. As you slew to the first source, start the online SDFITS filler:
+
+   cd /users/tbania/idl/data/sdfits/
+
+   source /home/sparrow/release/sparrow.tcsh
+
+   python onlinesdfits.py -debug -sdfitsdir=/home/scratch/dbalser/gbtdata/te
+ or  python onlinesdfits.py -debug -sdfitsdir=/users/dbalser/data/sdfits/data
+
+
+5. Start a separate LINE and CONTINUUM session of TMBIDL.
+   At first startup of an observing run you probably want to
+   create new, and separate, NSAVE files for the line and continuum
+   data.
+
+   =========
+6. CONTINUUM
+   =========
+
+   inittmbidl     <= starts TMBIDL v5.0
+
+   START,2        <= initializes package for GBT. starts in LINE mode
+
+   CONT           <= switches to continuum mode.
+
+   To convert SDFITS continuum data to TMBIDL data:
+
+   CMAKE,cfile    <= cfile defined in step 1 above
+
+   This command makes three files:
+
+   ../idl/continuum/logs/cmake.log
+   ../idl/continuum/logs/condar.log
+
+   and the data file:
+
+   ../idl/data/continuum/dat/Cdata.gbt
+
+   This last file is automatically attached to the OFFLINE data file 
+   at startup.
+
+   To initialize OFFLINE search parameters issue:
+
+   OFFLINE
+
+   LIST,n,m   <= shows contents
+
+   GET,index_#
+
+   XX
+
+   To switch x-axis display:  CHAN RAXX DECX AZXX ELXX
+
+   ====
+6. LINE
+   ====
+
+   inittmbidl     <= starts TMBIDL v5.0
+
+   START,2,lfile  <= initializes package for GBT
+                     takes 'lfile' from step 1. above
+                     and makes ONLINE TMBIDL data file
+                     if you answer ONLINE=0
+
+   LINE           <= initialize spectral LINE mode
+
+   ONLINE
+
+   LIST,n,m   <= shows contents
+
+   FETCH,index_#_of_ON_record
+
+   XX
+
+
+============================================================
+
+I have looked at this again and it seems that:  
+
+Lmake,sdfits_file_name
+
+now works properly
+
+
+

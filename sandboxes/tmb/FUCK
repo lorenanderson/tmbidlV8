@@ -1,0 +1,37 @@
+TMBIDL-->fixfreq
+
+NSAVE file overwrite protection is OFF
+
+Wrote to NSAVE=        0
+Overwritting data at NSAVE=    0
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=        1
+Overwritting data at NSAVE=    1
+A91 8586.5600 MHz Frest changed to  8665.3000 MHz difference is   -78.7400 MHz
+Wrote to NSAVE=        2
+Overwritting data at NSAVE=    2
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=      100
+Overwritting data at NSAVE=  100
+A91 8586.5600 MHz Frest changed to  8665.3000 MHz difference is   -78.7400 MHz
+Wrote to NSAVE=      101
+Overwritting data at NSAVE=  101
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=      500
+Overwritting data at NSAVE=  500
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=      505
+Overwritting data at NSAVE=  505
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=      506
+Overwritting data at NSAVE=  506
+Nsave file= /mnt/drang/idl/tmbidlV8/data/nsaves/he3_pne_archive.LNS LUN= 100
+NSlog file= /mnt/drang/idl/tmbidlV8/data/nsaves/he3_pne_archive.LNS.key LUN= 101
+
+
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+Wrote to NSAVE=      507
+Overwritting data at NSAVE=  507
+A91 8665.3000 MHz Frest changed to  8665.3000 MHz difference is     0.0000 MHz
+
+NSAVE write protection turned ON

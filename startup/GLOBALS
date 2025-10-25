@@ -1,5 +1,5 @@
 ;================================
-;  THIS IS THE V7.1 GLOBALS FILE
+;  THIS IS THE V8.0 GLOBALS FILE
 ;================================
 ;  V6.1 aug 2009 tmb additions to make KANG work well
 ;                    !window_state
@@ -11,6 +11,8 @@
 ;  V7.0 may 2013 tmb/tvw
 ;       jun 2013 tmb added !nrtype
 ;  V7.1 aug 2013 tmb 
+;  V8.0 jul 2015 tmb  just changed the labels
+;       9jun2016 tmb  added !velx for imported velocity axis
 ;
 ;==================================================
 ;  define variables which must be global in scope 
@@ -78,6 +80,7 @@ defsysv, '!elxx', 0        ; x-axis ELevation      <==        AZXX, ELXX,
 defsysv, '!raxx', 0        ; x-axis RA             <==        RAXX, DECX
 defsysv, '!decx', 0        ; x-axis DEC            <==        
 defsysv, '!vgrs', 0        ; x-axis GRS spectra    <==        VGRS
+defsysv, '!velx', 0        ; x-axis imported data  <==        VELX
 defsysv, '!cosdec',0       ; cos(DEC) correction? 0=NO (default) 1=YES
 ;
 defsysv, '!cursor', 1      ; default cursor on CURON/CUROFF
@@ -210,7 +213,7 @@ defsysv, '!line_sm_vel',0.0        ; gaussian smoothing velocity used on this sp
 defsysv, '!bfit_rms',0.0           ; RMS of baseline fit 
 defsysv, '!gfit_rms',0.0           ; RMS of gaussian fit
 ;
-print,'TMBIDL V7.1 loaded from '+getenv('PWD')
+print,'TMBIDL V8.0 GLOBALS loaded from '+getenv('PWD')
 print
 $'pwd'
 print

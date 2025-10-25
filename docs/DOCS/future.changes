@@ -1,0 +1,9 @@
+
+Things to change eventually:
+
+1. Change !datafile  to !l_SDFITS (needs defining) to match !c_SDFITS convention
+
+2. Change !dataunit handling.  Either invoke init_tmbidl_data.pro or eliminate
+   !dataunit entirely.  Elimination is probably the way to go since after we
+   translate the SDFITS file we throw it away.  No need to tie up a lun for this.
+

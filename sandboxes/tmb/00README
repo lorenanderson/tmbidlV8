@@ -1,0 +1,16 @@
+wrote:
+
+VEGASradiom.pro
+
+vrms.pro
+
+qradiom.pro
+
+vegasList.pro  in ../vegas/pro  package directory
+
+installed:  autorfi.pro  tvw's median filter code
+
+modified:
+
+bbb.pro to run in batch mode using 'silent' keyword
+

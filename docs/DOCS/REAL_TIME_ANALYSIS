@@ -1,0 +1,77 @@
+=========================================================================
+       REAL TIME ANALYSIS OF GBT USING TMBIDL
+=========================================================================
+V5.0 17 December 2007 TMB
+
+Be advised that we have not run UPDATE since 2004.  It may need
+some tweaking, alas.  I have looked it over and think it should
+just work, but I tweaked some things so you should make sure that
+you have the latest versions of: 
+
+update.pro  init_data.pro make_data.pro
+
+updateC.pro Cmake.pro
+
+
+For real time access three things need to work:
+
+1. The real-time SDFITS filler must be running and continuously updating
+   the SDFITS data file.  For spectral line data mode=avg; for continuum
+   mode=cal.
+
+2. The TMBIDL data file needs to be initialized (created) with some 
+   valid GBT data.  This file is then appended to as new data are
+   acquired.  For spectral line data this file is attached to the
+   ONLINE file; the continuum data file attached to the OFFLINE file. 
+
+3. The UPDATE commands are periodically issued to translate new GBT
+   data in SDFITS formt into TMBIDL format.  These data are then
+   appended to either the ONLINE (spectral line) via UPDATE 
+   or OFFLINE (continuum) via UPDATEC data files.
+
+4. Spectral Line protocol:
+
+   Run: 
+
+   init_data  to see how many data points there are.  sets !datafile 
+              which is the SDFITS spectral line input file.
+
+   make_data  to initialize the spectral line data file.
+              after you run this make sure to attach the {tmbidl_data}
+              file to the ONLINE data file.
+
+   update     looks at !datafile for new spectral line data and then
+              converts the SDFITS info to {tmbidl_data} and appends
+              it to ONLINE data file.
+
+   *****==>   I need to streamline/hardwire the first two steps above 
+              into Lmake.pro which I have done for the continuum.
+              Will try to do this by Wednesday, but since it will 
+              not be debugged....
+
+5. Continuum protocol:
+
+   Cmake      defines the SDFITS input data file !c_SDFITS and
+              converts what is there to {tmbidl_data} format, making
+              a default file !continuum_data, together with two log files 
+              with info about the continuum data stream. 
+              Attaches the output file to OFFLINE, defining 
+              !offline_data=!continuum_data
+
+   updateC    looks at !c_SDFITS for new continuum data and then
+              converts the SDFITS info to {tmbidl_data} and appends
+              it to the OFFLINE data file.
+
+====================================================================================
+
+OK, I have been doing a lot of coding.  Insofar as I can tell, you need to update
+the following .pro's from /v5.0/ in the tbania GB account:
+
+COMPILE.TMBIDL.V5.0
+INIT_FILES_V5.0
+condar.pro
+Cmake.pro
+make_data.pro
+update.pro
+updateC.pro
+              

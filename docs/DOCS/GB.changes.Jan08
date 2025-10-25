@@ -1,0 +1,116 @@
+Here are things TMB changed in v5.0 in GB during GBT run:
+
+1. Fixed 3he.pro flag bug
+
+2. Wrote new qlook.pro Defined !config switch to choose ACS
+   spectral transition flags
+
+3. Worked on ARCHIVE code:
+   Changed messages from !verbose to !batch switches
+   Completed CHEAD archive routines
+   Made open_archive.pro work for reading and updating a !archivefile
+
+4. Made cavgstk.pro for continuum stack averaging and modified ave.pro
+   for continuum plot labels
+
+   Hard as it is for me to believe, but apparently !system_variables in
+   IDL *cannot* be used in " case !system_variable of " statements.
+   They can be used in IF statements ...  Go Figure...
+
+5. Modified mrset.pro to deal with backwards continuum scans...
+   min_chan=min(min_chan) ; fix for backwards continuum scans
+
+6. Worked on automatic TCJ2 procedure that stores fit information in
+   !b[0].history, nsave, and !archivefile.  Several bugs fixed in
+   a variety of routines.
+
+7. Discovered that !rec is assigned non-blank values in several procedures.
+   Defined new sysvar !blkrec that will NEVER be assigned and can ALWAYS be
+   used as a blank record.  Changed lots of !rec to !blkrec in v5.0
+   procedures.  Look at ..DOCS/greprec
+
+8. freex.pro   LEAVE IT ALONE!
+
+9. To recover what we have done exactly we need to store !bgauss and
+   !egauss in all the annotation stuff:
+
+   HISTORY/REHASH  done
+
+   ARCHIVE:  write_archive_FITINFO done
+             parse_archive_FITINFO done
+
+   Double precision for all ARCHIVE parses:
+
+             parse_archive_CHEAD.pro done
+             parse_archive_LHEAD.pro done
+
+10. something screwy going on for continuum CHAN mode and baselines
+    mask,dsig,index returns 0 index.
+
+    hmmm, is it?   if typ eq 'B' and !chan ne 1 then istep=-1
+                                 ==============            
+
+    YES!  This did fix the bug.
+
+11. wrote acs_flags.pro, flags.pro, and worked on qlook.pro and rlook.pro
+    to take quick, flagged look at ACS spectral line data in channel mode.
+
+12. made start_RTR.pro  for rtr startup file.  there should be a start_TMB.pro
+    and a start_TMB.pro as well...
+
+13. verified that UNIX cat command can be used to concatenate .gbt data files
+    so this is done for us.  unix rules:  cat file1 file2 > file3
+
+14. rood and bania discussed the line data reduction for the Te gradient data.
+
+    we agreed on the following concepts:
+
+    a. the final Lnsave.dat file of 4096 slots will be used as follows:
+
+       slots    0-1023  will be scratch slots
+             1024-4095  will store the raw averages of the source spectra
+
+       there will be 16 slots assigned to each source so we can accomodate
+       3072/16 = 192 sources
+
+       we probably will only need 8 slots per source so we can adjust
+       this storeage protocol in the future
+
+    b. we shall start by writing a Te gradient version of the HISTORY/REHASH
+       commands that store information in !b[0].history which is byte[384]
+       in size.  we want to attach all analysis information needed to recover
+       any analysis for a given spectrum *with* that spectrum.  We think
+       384 bytes may be enough.
+
+    c. we propose that the following information be stored in !b[0].history
+       
+       each nsave will have, e.g., the raw grand average, LL+RR, of a given
+       rx#, one of the 8 band tunings.  the data will be unsmoothed. we
+       will assume CHANnel x-axis mode.
+
+       SIZE  size in bytes of the 'history' record.  will be used to know
+             when the record stops
+
+       each spectral transition analyzed in the band then needs:
+       ==== ....................................................
+
+       LINE_ID  identifies the transition.  only have a single ID 
+                for an alpha transition.  if we fit C,He,H it will
+                be obvious since ngauss will be 3
+
+       NFIT, NRSET, NREGIONs  baseline fit parameters
+
+       BGAUSS,EGAUSS,NGAUSS   gaussian fit parameters
+
+       A_GAUSS, G_SIGMA  gaussian fit results
+                         a_gauss is center, height, and width in channels
+                         g_sigma is error of these in channels
+
+       As indicated above, EACH transition in the spectral band has
+       the above information
+
+15.  Wrote clook.pro to take a quick look at real time continuum data
+     residing in the OFFLINE data file.
+
+     Syntax:  clook,begin_rec,end_rec
+

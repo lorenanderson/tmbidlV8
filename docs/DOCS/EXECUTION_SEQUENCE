@@ -1,0 +1,91 @@
+========================================================================== 
+  THE EXECUTION SEQUENCE FOR THE TMBIDL DATA REDUCTION SOFTWARE PACKAGE
+========================================================================== 
+0. Specify the IDL_STARTUP file.  At BU this is in: ../TMBIDL.INIT.BU
+  
+   setenv IDL_STARTUP /idl/idl/v5.1/STARTUP.IDL.V5.1
+
+   This file sets the IDL_PATHs as well as the default printer.
+
+1. alias inittmbidl 'cd /idl/idl/v5.1/ ; source TMBIDL.INIT.BU; idl'
+
+   Start IDL from current version of TMBIDL base directory. 
+   Executes the IDL_STARTUP file:
+
+   @COMPILE.TMBIDL    ;  compile the basic package with GBT functions
+   @INIT.COLORS.V5.0  ;  define colors 
+   @INIT_FILES_V5.1   ;  define basic files 
+   START 
+
+2. START defines generic Ldata and Cdata files. 
+   These files created from telescope FITS files via Lmake.pro and Cmake.pro
+
+   lfile='../data/line/dat/Ldata.gbt'      ; TMBIDL format ONLINE  file
+   cfile='../data/continuum/dat/Cdata.gbt' ; TMBIDL format OFFLINE file
+
+   START prompts for specific analysis package:  
+
+   Syntax: start,telescope_no OR start,"telescope_name",data_file_name
+   ===================================================================
+         menu: 
+            (0) none     : Generic package: prompts for !data_points
+            (1) 140FT    : NRAO 140-FT UniPops NSAVE data 
+            (2) GBT_ACS  : GBT spectral line ACS data
+            (3) GBT_DCR  ; GBT continuum DCR data
+            (4) GRS      : BU-FCRAO GRS data 
+            (5) BOZO     : Arecibo 3-Helium data 
+            (6) CUSTOM   : Special Configuration du Jour
+            (7) MPI      : MPIfR 100-m 
+            (8) BUAO     : BU-AO HI survey data
+            (9) USER     : User supplied startup file
+           (10) TMB      : TMB startup file
+           (11) RTR      : RTR startup file
+           (12) DSB      : DSB startup file
+           (13) LDA      : LDA startup file
+
+   Each of the above initializes TMBIDL generically and then specifically
+   for each case.  
+
+   Generic initialization: 
+    
+   @tmbidl_data       ; the basic data {tmbidl_data} structure
+   @globals           ; the system variables including !b[]
+                      ; for the current TMBIDL version
+
+   creates an IDL journal file with a name, !jrnl_file,
+   that is unique to each configuration.  
+
+   Specific initialization: 
+   
+   @INIT_DATA_FILES   ; initialize data file names for specific 
+                      ; processing
+----------------------------------------------------------------------------
+   TMBIDL DATA FILES: 
+  
+   lfile0x   SDFITS telescope spectral line data file for session 0x
+   cfile0x   SDFITS telescope continuum data file for session 0x
+  
+   Lmake,lfile0x  => ../data/line/dat/Ldata.gbt      : TMBIDL ONLINE  file
+   Cmake,cfile0x  => ../data/continuum/dat/Cdata.gbt : TMBIDL OFFLINE file
+                     These 2 files defined at STARTUP as 'lfile' & 'cfile'
+  
+   ldata   TMBIDL format spectral line data 
+   ldat    NSAVE spectral line data
+   llog    NSAVE spectral line data log file
+   cdata   TMBIDL format spectral line data 
+   cdat    NSAVE continuum data
+   clog    NSAVE continuum data log file
+  ----------------------------------------------------------------------------
+
+  The start_TMB start_RTR start_DSB start_LDA are there so that we can 
+  have our own special initialization files beyond those already provided.
+  These files all live in our own private directories that are on the same
+  level as the TMBIDL base directory in the file tree.
+
+  ==> There are files with these names in the base TMBIDL directory so that
+      one can copy them over to one's private directory.  They are *not*
+      the files being compiled during initialization!  You will get a
+      compilation error if your private start file is not in your private
+      directory.
+
+

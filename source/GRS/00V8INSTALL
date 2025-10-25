@@ -1,0 +1,56 @@
+August 2021
+
+IDL no longer supports 32bit mode so GRS code needs to be overhauled....
+Crap.
+
+The GRS survey data are located on NINKASI in: 
+
+/mnt/drang/data/GRS/grs_data/
+
+as FITS cubes and .dat files
+
+N.B. Because of Robert Simon, there are 659 data channels. This odd
+number means 64 bit words screw things up.  Must be an even number. How
+to fix?  Redo the FITS files?
+
+=========================================================================
+
+First, try to get to the data from IDL.
+
+May find: @/mnt/drang/idl/tmbidlV8/source/GRS/docs/code
+useful. If it executes...  It does not...
+
+fname='/mnt/drang/data/GRS/grs_data/grs-42-cube.fits'
+cube=readfits(fname,hdr)
+
+lgal=42deg cube has 424 spectral data points... 
+
+==> GRS package will not initialize !GRSMODE not defined !
+Will need to change this
+
+!grsSpect=0. ; initialize GRS spectrum - default is 659 channels
+
+=========================================================================
+
+Moron: need to START,4  for GRS mode.   Now !GRSMODE is defined....
+
+....actually must have forgotten to 'start' anything.  'start' runs the
+globals file...
+
+fname='/data/GRS/data/LVmap.dat'     ; NINKASI hack 
+; NINKASI hacks 
+nsdat='/data/GRS/nsaves/hrdsGRS.dat'
+nskey='/data/GRS/nsaves/hrdsGRS.key'
+
+
+ok, can get the first records of these files, but the 32 bit issue dominates...
+
+trying: inittmbidl832
+
+/mnt/drang/idl/tmbidlV8/startup
+
+/usr/local/exelis/idl82/bin/bin.linux.x86/idl:
+error while loading shared libraries: libXpm.so.4:
+cannot open shared object file: No such file or directory
+
+THIS ERROR CHANGED LATER TO A COMPLAINT ABOUT libXmu.so.6 

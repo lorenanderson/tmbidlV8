@@ -1,0 +1,63 @@
+;==========================================================================
+; Code to give RT examples and HI Modelling
+;
+; @/mnt/drang/idl/tmbidlV8/sandboxes/tmb/HIexamples
+;
+;==========================================================================
+rec={cloud,d:0.d,vel:0.d,size:0.d,den:0.d,temp:0.d,sigma:0.d}
+blk={cloud}
+;
+cld1={cloud}
+cld1.d=1. & cld1.vel=-130. &cld1.size=10.&cld1.den=1.&cld1.temp=100.&cld1.sigma=5.
+cld2={cloud}
+cld2.d=2. & cld2.vel=-110. &cld2.size=10.&cld2.den=1.&cld2.temp=100.&cld2.sigma=5.
+cld3={cloud}
+cld3.d=3. & cld3.vel= -90. &cld3.size=10.&cld3.den=1.&cld3.temp=100.&cld3.sigma=5.
+cld4={cloud}
+cld4.d=4. & cld4.vel= -70. &cld4.size=10.&cld4.den=1.&cld4.temp=100.&cld4.sigma=5.
+cld5={cloud}
+cld5.d=5. & cld5.vel= -50. &cld5.size=10.&cld5.den=1.&cld5.temp=100.&cld5.sigma=5.
+cld6={cloud}
+cld6.d=6. & cld6.vel= -30. &cld6.size=10.&cld6.den=1.&cld6.temp=100.&cld6.sigma=5.
+cld7={cloud}
+cld7.d=7. & cld7.vel= -10. &cld7.size=10.&cld7.den=1.&cld7.temp=100.&cld7.sigma=5.
+cld8={cloud}
+cld8.d=8. & cld8.vel=  10. &cld8.size=10.&cld8.den=1.&cld8.temp=100.&cld8.sigma=5.
+cld9={cloud}
+cld9.d=9. & cld9.vel=  30. &cld9.size=10.&cld9.den=1.&cld9.temp=100.&cld9.sigma=5.
+cld10={cloud}
+cld10.d=10. & cld10.vel=50. &cld10.size=10.&cld10.den=1.&cld10.temp=100.&cld10.sigma=5.
+cld11={cloud}
+cld11.d=11. & cld11.vel=70. &cld11.size=10.&cld11.den=1.&cld11.temp=100.&cld11.sigma=5.
+cld12={cloud}
+cld12.d=12. & cld12.vel=90. &cld12.size=10.&cld12.den=1.&cld12.temp=100.&cld12.sigma=5.
+;
+ex1=[cld1,cld2,cld3,cld4,cld5,cld6,cld7,cld8,cld9,cld10,cld11,cld12]   
+;
+cld1={cloud}
+cld1.d=1. & cld1.vel=-130. &cld1.size=10.&cld1.den=1.&cld1.temp=100.&cld1.sigma=5.
+cld2={cloud}
+cld2.d=3. & cld2.vel=-110. &cld2.size=10.&cld2.den=1.&cld2.temp=100.&cld2.sigma=5.
+cld3={cloud}
+cld3.d=5. & cld3.vel= -90. &cld3.size=10.&cld3.den=1.&cld3.temp=100.&cld3.sigma=5.
+cld4={cloud}
+cld4.d=7. & cld4.vel= -70. &cld4.size=10.&cld4.den=1.&cld4.temp=100.&cld4.sigma=5.
+cld5={cloud}
+cld5.d=9. & cld5.vel= -50. &cld5.size=10.&cld5.den=1.&cld5.temp=100.&cld5.sigma=5.
+cld6={cloud}
+cld6.d=11. & cld6.vel= -30. &cld6.size=10.&cld6.den=1.&cld6.temp=100.&cld6.sigma=5.
+cld7={cloud}
+cld7.d=13. & cld7.vel= -10. &cld7.size=10.&cld7.den=1.&cld7.temp=100.&cld7.sigma=5.
+cld8={cloud}
+cld8.d=15. & cld8.vel=  10. &cld8.size=10.&cld8.den=1.&cld8.temp=100.&cld8.sigma=5.
+cld9={cloud}
+cld9.d=17. & cld9.vel=  30. &cld9.size=10.&cld9.den=1.&cld9.temp=100.&cld9.sigma=5.
+cld10={cloud}
+cld10.d=19. & cld10.vel=50. &cld10.size=10.&cld10.den=1.&cld10.temp=100.&cld10.sigma=5.
+cld11={cloud}
+cld11.d=21. & cld11.vel=70. &cld11.size=10.&cld11.den=1.&cld11.temp=100.&cld11.sigma=5.
+cld12={cloud}
+cld12.d=23. & cld12.vel=90. &cld12.size=10.&cld12.den=1.&cld12.temp=100.&cld12.sigma=5.
+;
+ex2=[cld1,cld2,cld3,cld4,cld5,cld6,cld7,cld8,cld9,cld10,cld11,cld12]   
+;

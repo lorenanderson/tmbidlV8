@@ -1,0 +1,66 @@
+======================================================================================
+
+       The 3He GBT Data Reduction Package in IDL 
+
+        written by T.M. Bania, Institute for Astrophysical Research
+                               Boston University
+
+                v1.0 Jan 20 2004
+                v1.1 Feb  8 2004
+                v1.2 Feb 10 2004 
+                v2.0 Apr 15 2004
+                v2.1 1 May 2004   
+
+===================================================================================
+       In Green Bank: /home/tbania/idl/v2.1/DOCS/
+In the v2.1 subdirectory DOCS/ are the following informational files:
+
+COMMANDS  COOK_BOOK  FLAGS  INSTALL_V2.1  NOTES_V2.1  OVERVIEW  PRINTING  PROCEDURES_LIST_V2.1
+
+All this documentation is undergoing constant revision, so please be tolerant
+of any inconsistencies.
+
+............................................................................
+INSTALL_V2.1  tells you how to install this package on your local system.
+............................................................................
+
+............................................................................
+OVERVIEW gives general information about using IDL together with a global
+view of the structure of this software package. 
+............................................................................
+
+............................................................................
+COOK_BOOK gives you a user-friendly tutorial on how to use the package.  
+
+To fully utilize the recipes you will need to have access to the 
+sample 3He data set it uses.  In Green Bank this SDFITS file is named
+'/users/tbania/idl/data/Feb04.avg.acs.fits'.  
+
+To access this file, after IDL is started issue the command:
+
+start_gbt,'/users/tbania/idl/data/Feb04.avg.acs.fits'
+
+............................................................................
+
+............................................................................
+COMMANDS lists all the commands of v2.1 and gives a short description of
+their function.  The commands are grouped according to their functionality. 
+............................................................................
+
+............................................................................
+PROCEDURES_LIST_V2.1 gives a full description of all the commands in v2.1
+listed alphabetically. 
+............................................................................
+
+............................................................................
+FLAGS describes the Boolean flags used by the v2.1 package to control 
+various behaviors of the commands.
+............................................................................
+
+............................................................................
+PRINTING tells you how to get hardcopy output from this package.
+............................................................................
+
+............................................................................
+NOTES_V2.1 describes v2.1 changes from previous versions of this software.
+............................................................................

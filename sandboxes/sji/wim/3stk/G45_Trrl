@@ -1,0 +1,67 @@
+;=========================================================
+; Batch script to plot Trrl vs n for G45 WIM Hnalpha data
+; Created by sji 06/01/2023 
+; Last updated - 06/14/2023 freq plot of 3-stacked trans
+;=========================================================
+;
+; expected T coefficients (scales as 1/Frest)
+coeff = [0.602,0.620,0.639,0.659,0.679,0.699,0.720,0.741,0.762,0.784, $
+         0.806,0.829,0.852,0.876,0.900,0.924,0.974,1.000]
+;
+; define arrays necessary for G20 plot
+Tline = [5.06,4.41,4.38,4.32,4.02,3.83,3.52,3.27,3.27,3.27,3.33,3.34, $
+         2.98,3.09,3.08,3.62,4.01,4.39]
+Terr  = [0.07,0.06,0.03,0.02,0.02,0.03,0.02,0.02,0.02,0.03,0.02,0.02, $
+         0.02,0.04,0.04,0.04,0.03,0.02]
+n = [115,114,112,111,110,109,108,107,106,105,104,103,102,101,100,99,98,97]
+freq = [4.26814,4.38095,4.61879,4.74418,4.87416,5.00892,5.14870,5.29373, $
+        5.44426,5.60055,5.76288,5.93154,6.10685,6.28914,6.47876,6.67607, $
+	6.88149,7.09541]
+;
+; some properties for the plots
+;xrange=[95,117] & yrange=[2,7]
+xrange=[7.4,4.0] & yrange=[2,7]
+;xtitle="Quantum Number (n)"
+xtitle="Rest Frequency [GHz]"
+ytitle="$T_{RRL}$ [mK]"
+;
+; scatter plot G45 data & errors  FOR N
+;Trrl = scatterplot(n,Tline,symbol="o",sym_filled=1, sym_size=0.4, $
+;xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;err = errorplot(n,Tline,Terr,linestyle=6,/overplot)
+;
+; scatter plot G45 data & errors  FOR FREQ
+Trrl = scatterplot(freq,Tline,symbol="o",sym_filled=1,sym_size=0.4, $
+xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+err = errorplot(freq,Tline,Terr,linestyle=6,/overplot)
+;
+; line of best fit
+fit = linfit(freq,Tline)
+y = (fit[0] + fit[1]*freq)
+;print,fit[0],fit[1]
+linefit = plot(freq,y,/overplot,color="red",thick=1.5,linestyle=2,xrange=xrange)
+text1=text(190,355,'Line of Best Fit:',font_color='black',/device,target=Trrl)
+text2=text(165,332,'Y = - (0.317)X + 5.504',font_color='red',/device,target=Trrl)
+;
+; scatter plot of expected Trrl for G45 data
+coeff = reverse(coeff,1)
+;print,coeff
+scaled = Tline[0]*coeff
+;print,scaled
+Texp = plot(freq,scaled,/overplot,symbol="*",sym_filled=1,sym_size=0.8, $
+sym_color="black",color="blue",linestyle=2, $
+xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;Tfit = scatterplot(freq,scaled,/overplot,symbol="*",sym_filled=1,sym_size=0.8, $
+;xrange=xrange,yrange=yrange,xtitle=xtitle,ytitle=ytitle,font_size=14)
+;fit_s = linfit(freq,scaled)
+;y_s = (fit_s[0]+fit_s[1]*freq)
+;print,fit_s[0],fit_s[1]
+;scalefit = plot(freq,y_s,/overplot,color="blue",thick=1.5,linestyle=2,xrange=xrange)
+text3=text(167,305,'Expected $T_{RRL}$ from $\nu_{0}^{-1}$:',font_color='black', $
+      /device,target=Trrl)
+;curve = poly_fit(freq,scaled,2)
+;x = (freq[17]-freq[0])/2 + freq[0]
+;m = 2*curve[2]*x + curve[1]
+;print,m
+text4=text(205,282,'M = - 0.698',font_color='blue',/device,target=Trrl)
+text5=text(160,380,'G45 3-stacked Hn$\alpha$',font_size=16,/device,target=Trrl)

@@ -1,0 +1,57 @@
+;=====================================================
+; Batch script to create histogram of QI HII regions
+; Created by sji 05/14/2023
+; Last updated 05/18/2023 - added Gaussian fit
+;=====================================================
+;
+; read in WISE catalog csv file
+file = '/home/sji2001/WISE_HII/hii_wise.csv'
+data = read_csv(file)
+;
+; define catalog type of HII region in QI
+type = data.(1)
+type_q1 = type[0:3795]
+;
+; get the Rgal values of known HII regions & disregard 0's
+rgal = data.(15)
+rgal1 = float(rgal[0:3795])
+rgal_k = rgal1[Where(type_q1 EQ 'K')]
+rgal_q1 = rgal_k[Where(rgal_k NE 0)]
+;help,rgal_q1
+;
+; start PostScript device
+!p.font = 0
+set_plot,'ps'
+;pwd='/mnt/drang/data/gbt/wim/analysis/data/HII_QI_hist.ps'
+pwd='/mnt/drang/idl/tmbidlV8/sandboxes/sji/csv/HII_QI_hist_gauss.ps'
+device,set_font='Helvetica',file=pwd
+device,/color
+;
+; variables for plot
+xtitle="Galactocentric Radius (kpc)"
+ytitle="Number"
+c1=1.2 & c2=0.1
+yrange=[0,250]
+;
+; plot histogram
+plothist,rgal_q1,/fill,fcolor="Grey",color="Black",xtitle=xtitle,ytitle=ytitle, $
+charsize=c1,charthick=c2,yrange=yrange,layout=[1,1,1],location
+plothist,rgal_q1,color="Black",charsize=c1,charthick=c2,thick=2.0, $
+yrange=yrange,layout=[1,1,1]
+;
+; gaussian parameters & plot over histogram
+centers=findgen(19)+0.5
+bin_max = [2,3,0,51,214,155,238,87,127,18,19,17,14,13,10,1,0,2,0]
+gaussian = gaussfit(centers,bin_max,coeff,nterms=3)
+cgPlot,centers,gaussian,color="Red",thick=2.0,/overplot
+;
+device,/close
+;
+;
+; print gaussian information
+print
+print,'Peak Rgal =',coeff[0]
+print,'Center    =',coeff[1]
+print,'FWHM      =',2*sqrt(2*alog(2))*coeff[2]
+print
+

@@ -1,5 +1,7 @@
 ======================================================================
-	TMBIDL v8.0 - Installation Instructions
+	TMBIDL v8.1 - Installation Instructions
+
+Aug 2018 tmb tweaks for new NINKASI 
 ======================================================================
 
 A new installation of TMBIDL begins by obtaining the latest version of
@@ -45,7 +47,7 @@ startup/TMBIDL.INIT.BASH
 
 and replacing the LOCAL_TMBIDL environment variable value with the
 path to your TMBIDL installation. For example, if my TMBIDL
-installation was in the directory /idl/tmbidl/, I would edit
+installation were in the directory /idl/tmbidl/, I would edit
 TMBIDL.INIT and TMBIDL.INIT.TCSH to be
 
 setenv LOCAL_TMBIDL /idl/tmbidl/
@@ -73,14 +75,21 @@ or ~/.bash_profile file:
 alias inittmbidl='cd /path/to/tmbidl/startup ; source TMBIDL.INIT ; idl ; cd -'
 
 ======================================================================
+4. Check all these files to make sure that a default printer is set.
+
+5. Check all these files to make sure that all the sandboxes you require
+   are defined.
+======================================================================   
 
 Your TMBIDL installation is now complete. It is recommended that you
 now perform initial tests to ensure that your TMBIDL installation
 is working properly. To perform these tests, start TMBIDL using the
 alias you just created (you may need to "source" your .tcshrc or
-.bashrc file first) via:
+.bashrc file first) via: source .tcshrc (or ????)
 
-$ inittmbidl
+Launch tmbidlV8
+
+$ inittmbidl8
 
 You should see a long list of
 
@@ -89,7 +98,7 @@ You should see a long list of
 statements followed by:
 
 =======================
-TMBIDL V7.1 INITIALIZED
+TMBIDL V8.1 INITIALIZED
 =======================
 
 Select Data Type to Analyze with TMBIDL: 
@@ -110,6 +119,7 @@ Select Data Type to Analyze with TMBIDL:
 (12) DSB      : DSB startup file
 (13) LDA      : LDA startup file
 (14) TVW      : TVW startup file
+(15) GBT_VEGAS: GBT VEGAS spectral line data 
 (99) TEST     : Run TMBIDL installation tests
 
 ===============================================================
@@ -126,8 +136,9 @@ wrong. Now, start the installation tests via
 
 TMBIDL--> start,99
 
-In the end, you should see 
+In the end, you should see:
 
+Running TMBIDL installation tests...
 Done!
 Please exit and restart TMBIDL.
 

@@ -1,0 +1,13 @@
+zz
+aashe3
+t=!b[0].tintg/3600.
+mask,dsig 
+fmt="('Integration Time = ',f5.1,' hrs  RMS = ',f4.2,' mk')"
+hdr
+print,t,dsig,format=fmt
+name=!b[0].source
+name=strtrim(string(name),2)
+xyouts,0.15,0.75,name,charsize=2.5,charthick=2.0,/normal
+
+
+  

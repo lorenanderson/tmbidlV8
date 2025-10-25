@@ -1,0 +1,74 @@
+;
+;  19may2021 tmb tweaked for Summer 2021 
+;
+print,'Got to INIT_DATA_FILES for TMBIDL V8'
+;
+print
+print,'Setting up for Fall 2022 WIM data analysis:'
+print
+;
+pndata='/mnt/drang/data/gbt/he3/tmbidl/line/11A_043/line.he3'
+;
+pnNS='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/he3.lns.0'
+pnNSkey='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/he3.lns.key.0'
+;
+; tmb no longer recalls what is in these files:
+;
+pnNS1='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/pne/pn_avs_interp.LNS'
+pnNS1key='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/pne/pn_avs_interp.LNS.key'
+;
+pnNS2='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/pne/pn_avs.LNS'
+pnNS2key='/mnt/drang/data/gbt/he3/nsaves/line/11A_043/pne/pn_avs.LNS.key'
+;
+he3=      '/mnt/drang/idl/tmbidlV8/data/nsaves/he3.LNS'
+he3key=   '/mnt/drang/idl/tmbidlV8/data/nsaves/he3.LNS.key'
+ns11A=    '/mnt/drang/idl/tmbidlV8/data/nsaves/nsave11A043.LNS'
+ns11Akey= '/mnt/drang/idl/tmbidlV8/data/nsaves/nsave11A043.LNS.key'
+ns12A=    '/mnt/drang/idl/tmbidlV8/data/nsaves/nsave12A114.LNS'
+ns12Akey= '/mnt/drang/idl/tmbidlV8/data/nsaves/nsave12A114.LNS.key'
+;
+pnarchive=    '/mnt/drang/idl/tmbidlV8/data/nsaves/he3_pne_archive.LNS'
+pnarchivekey= '/mnt/drang/idl/tmbidlV8/data/nsaves/he3_pne_archive.LNS.key'
+;
+hiicat='/home/bania/papers/structure/data/wenger_hii_list.dat'
+;
+he311A='/mnt/drang/data/gbt/he3/tmbidl/line/11A_043/line.he3'
+he312A='/mnt/drang/data/gbt/he3/tmbidl/line/12A_114/line.he3'
+he311Ac='/mnt/drang/data/gbt/he3/tmbidl/cont/11A_043/cont.he3'
+he312Ac='/mnt/drang/data/gbt/he3/tmbidl/cont/12A_114/cont.he3'
+cjn04='/home/bania/papers/he3/pne/data/gbt/Cjn04.tmbidl'
+fc5A='/mnt/drang/data/gbt/he3/fits/cont/AGBT05A_030_08.cal.dcr.fits'
+fc8A='/mnt/drang/data/gbt/he3/fits/cont/AGBT08A_006_06.cal.dcr.fits'
+Cns='/home/bania/papers/he3/pne/data/gbt/nsCjn04.dat'
+Cnskey='/home/bania/papers/he3/pne/data/gbt/nsCjn04.dat.key'
+c5A='/home/bania/papers/he3/pne/data/gbt/C5A.tmbidl'
+c8A='/home/bania/papers/he3/pne/data/gbt/C8A.tmbidl'
+;
+;  WIM project with Spencer  GBT 20A_384
+;
+wim01='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_01.tmbidl'
+wim02='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_02.tmbidl'
+wim03='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_03.tmbidl'
+wim04='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_04.tmbidl'
+wim05='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_05.tmbidl'
+wim06='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_06.tmbidl'
+wim07='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_07.tmbidl'
+wim08='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_08.tmbidl'
+wim09='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_09.tmbidl'
+wim10='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_10.tmbidl'
+wim11='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_11.tmbidl'
+wim12='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_12.tmbidl'
+wim13='/mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_13.tmbidl'
+; file below is the concatenation of all the 13 sessions 
+wim='/mnt/drang/data/gbt/wim/tmbidl/line/line.wim'
+;
+wimns=   '/mnt/drang/data/gbt/wim/nsaves/wim.lns' 
+wimnskey='/mnt/drang/data/gbt/wim/nsaves/wim.lns.key'
+sjins   ='/mnt/drang/data/gbt/wim/nsaves/spencer.dat' 
+sjinskey='/mnt/drang/data/gbt/wim/nsaves/spencer.key'
+;
+w43g   ='/mnt/drang/data/gbt/wim/nsaves/W43G'
+w43gkey='/mnt/drang/data/gbt/wim/nsaves/W43G.key'
+;
+tmbdat='/mnt/drang/data/gbt/wim/nsaves/bania.dat'
+tmbkey='/mnt/drang/data/gbt/wim/nsaves/bania.key'

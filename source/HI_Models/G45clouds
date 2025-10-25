@@ -1,0 +1,22 @@
+;=====================================================
+; Code for Examples for RT examples and RRL Modelling 
+; @/mnt/drang/idl/tmbidlV8/source/HI_Models/G45clouds
+;
+; Apr 2023 tmb/dsb RRL code 
+;=====================================================
+rec={cloud,d:0.d,vel:0.d,size:0.d,den:0.d,temp:0.d,sigma:0.d}
+blk={cloud}
+;
+; G45 modelling start: put cloud at 6 kpc tangent point 
+;               Need Clemens rotation curve to get Vtp
+;               size is in kpc 
+lgal=45.d
+cldA={cloud} 
+cldA.d=  6.0d    & cldA.vel= +0.d    & cldA.size=9000.d 
+cldA.den=0.35d   & cldA.temp=9000.d  & cldA.sigma=7.7
+;
+;rrltrans,lgal=lgal,clouds=cldA,/noclouds,dx=0.1d,curve=1 
+;
+; n=0.35 fits @ Vtp but Vlsr's 20-50 too strong
+; what n fits those LSR's ?
+cldB=cldA & cldB.den=0.25

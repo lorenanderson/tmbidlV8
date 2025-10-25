@@ -4,20 +4,13 @@ pro START,telescope,filename,help=help
 ;      START
 ;
 ;   START  INITIALIZE the TMBIDL data analysis package
-;   -----  If no input: prompts for the data source telescope and filename
-;                          "    " prompts with a menu
-;         
-;          ==> Can specify TELESCOPE with either integer or string
-;                         
+;   -----  ==> Can specify TELESCOPE with either integer or string
 ;              start,'140ft'
 ;              start,1        BOTH these commands do the same thing 
-;
 ;      =============================================================
 ;      SYNTAX: start,telescope_no 
 ;      ======  start,"telescope_name",fully_qualified_data_file_name
 ;      =============================================================
-
-;
 ;               (0) none     : Generic TMBIDL package
 ;                              defaults to 4096 !data_points
 ;               (1) 140FT    : NRAO 140-FT UniPops NSAVE data 
@@ -34,6 +27,7 @@ pro START,telescope,filename,help=help
 ;              (12) DSB      : DSB startup file
 ;              (13) LDA      : LDA startup file
 ;              (14) TVW      ; TVW startup file 
+;              (15) GBT_VEGAS; GBT spectral line VEGAS data
 ;              (99) TEST     ; TMBIDL installation tests
 ;
 ; ==> FOR GENERIC PACKAGE WITH ARBITRARY NUMBER OF DATA_POINTS 
@@ -53,7 +47,9 @@ pro START,telescope,filename,help=help
 ;      10jul2013 tmb - changed old "CUSTOM" mode to "HRDS"
 ;                      no need for both "USER" and "CUSTOM"
 ; V7.1 05aug2013 tmb - changed label to v7.1
+;      08jul2014 tvw - added GBT_VEGAS
 ; v8.0 02jul2014 tvw - added "test" mode
+;      01jul2015 tmb/tvw - melded GB and V8 cleanup of documentation
 ;
 ;-
 ;
@@ -62,6 +58,10 @@ on_ioerror, fault
 compile_opt idl2      ; all integers are 32bit longwords by default
                       ; forces array indices to be [] 
 if keyword_set(help) then begin & get_help,'START' & return & endif
+; Below seems to be duplicate code upon startup
+;print,'======================='
+;print,'TMBIDL V8.0 INITIALIZED'
+;print,'======================='
 ;
 npar = n_params(0)
 if npar lt 2 then filename='' else print,'Input Data File Name is ',filename
@@ -87,6 +87,7 @@ menu: if npar eq 0 then begin
   print,'(12) DSB      : DSB startup file'
   print,'(13) LDA      : LDA startup file'
   print,'(14) TVW      : TVW startup file'
+  print,'(15) GBT_VEGAS: GBT VEGAS spectral line data'
   print,'(99) TEST     : Run TMBIDL installation tests'
   print
   print,'==============================================================='
@@ -118,6 +119,7 @@ endif else begin
              'DSB'       : telescope_no = 12
              'LDA'       : telescope_no = 13
              'TVW'       : telescope_no = 14
+             'GBT_VEGAS' : telescope_no = 15
              'TEST'      : telescope_no = 99
   else: begin
         message,'Reduction package for ' + telescope + $
@@ -158,6 +160,7 @@ case telescope_no of
 12:  start_DSB,filename         ; DSB startup
 13:  start_LDA,filename         ; LDA startup
 14:  start_TVW                  ; TVW startup
+15:  start_GBT_VEGAS,filename   ; GBT VEGAS spectral line
 99:  installation_tests          ; run the installation tests
 else:begin & print,'INVALID CHOICE!' & return & end
 endcase

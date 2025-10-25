@@ -1,0 +1,90 @@
+;==========================================================================
+; Code to give RT examples and HI Modelling
+; @/as312/idl/HI_Models/examples
+;==========================================================================
+rec={cloud,d:0.d,vel:0.d,size:0.d,den:0.d,temp:0.d,sigma:0.d}
+blk={cloud}
+;
+cld1={cloud}
+cld1.d=2. & cld1.vel=-50.&cld1.size=10.&cld1.den=0.1 &cld1.temp=100.&cld1.sigma=5.
+cld2={cloud}
+cld2.d=7. & cld2.vel=+0. &cld2.size=10.&cld2.den=1.  &cld2.temp=100.&cld2.sigma=5.
+cld3={cloud}
+cld3.d=12.& cld3.vel=50. &cld3.size=10.&cld3.den=10. &cld3.temp=100.&cld3.sigma=5.
+cld4={cloud}
+cld4.d=17.& cld4.vel=100.&cld4.size=10.&cld4.den=100.&cld4.temp=100.&cld4.sigma=5.
+;
+ex1=[cld1, cld2, cld3, cld4]   
+;
+; now better temperatures and sizes
+;
+cld5={cloud}
+cld5.d=2.  & cld5.vel=-50. &cld5.size=500.& cld5.den=0.1  & cld5.temp=3000. & cld5.sigma=10.
+cld6={cloud}
+cld6.d=7.  & cld6.vel=+0.  &cld6.size=10. & cld6.den=1.  & cld6.temp=100. & cld6.sigma=5.
+cld7={cloud}
+cld7.d=12. & cld7.vel=50.  &cld7.size=5. & cld7.den=10. & cld7.temp=50. & cld7.sigma=5.
+cld8={cloud}
+cld8.d=17. & cld8.vel=100. &cld8.size=1. & cld8.den=100.&cld8.temp=10. & cld8.sigma=5.
+;
+ex2=[cld5, cld6, cld7, cld8]
+;
+; now crowd them together and rearrange 
+;
+cld9={cloud}
+cld9.d=2.  & cld9.vel=-15. & cld9.size=500. & cld9.den=0.1  & cld9.temp=3000. & cld9.sigma=10.
+cld10={cloud}
+cld10.d=7.  & cld10.vel=+0.  & cld10.size=10. & cld10.den=1.   & cld10.temp=100. & cld10.sigma=5.
+cld11={cloud}
+cld11.d=12. & cld11.vel=50.  & cld11.size=5. & cld11.den=10.  & cld11.temp=50. & cld11.sigma=5.
+cld12={cloud}
+cld12.d=10. & cld12.vel=30. & cld12.size=1. & cld12.den=100. & cld12.temp=10. & cld12.sigma=5.
+;
+ex3=[cld9, cld10, cld11, cld12]
+;
+;=================================================================
+; los,clouds=ex1 -- Plots Line of Sight (los) cloud distibution
+; los,clouds=ex2
+; los,clouds=ex3
+;=================================================================
+; radtrans.pro -- HI radiative transfer producing model HI spectra 
+;                 various modes available
+; 
+; radtrans,clouds=ex1
+; radtrans,clouds=ex2
+; radtrans,clouds=ex3
+;          gives 1D los spectrum from command line input cloud parameters
+; radtrans,clouds=ex3,lgal=36.,/noclouds
+;          ignores cloud velocities and instead uses Vlsr
+;          for cloud distance based on model rotation curve
+;
+; radtrans,clouds=ex1,/noclouds,lgal=45 90 135 180 225 270 315 359
+;
+; synthlv,ex   -- HI (l,v)-map for predefined model 'ex'
+;         ex=0 -- constant evereything
+;                  HI density=0.4 #/cc Tspin=110 K sigma=5 km/s Clemens Rotation Curve
+;	     1 -- model spiral galaxy. HI ONLY in spiral arms and bulge:
+;                 HI density=1.0 #/cc  Tspin= 40K  sigma=5 km/s  Clemens Rotation Curve
+;                 2-armed Spiral with r0=2.52 kpc, theta0=0. degs, pitch=12. degs, and 1.6 turns
+;            2 = combine ex=0 and ex=1, i.e. a homogeneous distribution with a spiral on top
+;
+; pspiral.pro - plots spiral pattern used for modelling 
+;
+; synthlv, ex, dl=2
+;
+; lgal = 36 spectrum:  Arecibo HI observation vs Models
+; radtrans,lgal=lgal,/model,/noclouds  <== constant density ex=0 model
+; vlos,lgal,/flag                      <== shows Vterminal
+; vlos,lgal,/flag,rmax=15
+;
+model=[100.,.2,5.]
+;
+; radtrans,lgal=lgal,model=model,/noclouds,rmax=15.,/expdisk
+;
+; radtrans,lgal=lgal,/model,/noclouds,rmax=15.,/expdisk
+;
+; radtrans,lgal=lgal,/model,/noclouds,rmax=15.,/expdisk,/smodel
+;
+; clearly, HI LOS distribution is more complex than this
+;
+

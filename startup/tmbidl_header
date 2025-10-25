@@ -1,15 +1,16 @@
-;================================
-;  THIS IS THE V7.1 TMBIDL HEADER 
-;================================
+;=======================================================================
+;  THIS IS THE V8.0 TMBIDL HEADER :  it has a fixed length of 1024 bytes
+;=======================================================================
 ;  Define the basic TMBIDL internal data structure format
-;
 ;  TMBIDL package requires at least these variables
 ;
 ;  Variables passed via SDFITS vx.x?? release
 ;  
 ;  GBT ACS and DCR implemented
-;      VEGAS not yet implemented as of 5 Aug 2013
+;      VEGAS implementation still ongoing as of Aug 2015
 ;                                                  
+; MODIFICATION HISTORY
+;  
 ;  Modified to include 3-He information for UniPops to TMBIDL translation
 ;
 ;  v5.0  July 2007  :  !data_points to 0L precision was NOT a bug: 0L is 4 bytes
@@ -18,9 +19,9 @@
 ;  v5.1  Oct 2007   :  ADDED: size of Continuum data record and string
 ;                             identification of observing procedure
 ;
-;
 ; V7.1 August 2013  This format has not changed.  It needs to be static so
 ;                   that TMBIDL is always backwards compatible. 
+; V8.0 July   2015  Same for VEGAS.  format labels changed
 ;============================================================================
 ;
 tmb = {tmbidl_header,    $            ;  # bytes -> # bytes
@@ -81,7 +82,8 @@ tmb = {tmbidl_header,    $            ;  # bytes -> # bytes
        proc_id:bytarr(8), $           ;     8         640   procedure identifier
        history:bytarr(384) $          ;   384        1024   annotation string   
 }; END OF DEFINITION
-; The data array is now concatenated to this header in the start_PACKAGE.pro
+;
+; The data array is concatenated to this header in the start_PACKAGE.pro
 ;
 ;      data:fltarr(!data_points) $ ;   16,384      17,408   the data array    ;  
 ;
@@ -113,6 +115,6 @@ tmb = {tmbidl_header,    $            ;  # bytes -> # bytes
 ;     but can be for any procedure
 ;  3. Added s_pts to store the number of spectral line data points actually
 ;     in the spectrum
-;  4. History string is again smaller but still 1024 bytes
+;  4. History string is again smaller to maintain 1024 byte header length
 ;
 ;--------------------------------------------------------------------------------

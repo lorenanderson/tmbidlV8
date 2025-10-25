@@ -1,0 +1,15 @@
+;
+;===============================
+; 3-HELIUM DATA ANALYSIS PACKAGE 
+;         V7.0 July 2013  tmb 
+;   Still a work in progress....
+; V8.0 Jan 2019 tmb 
+;===============================
+;print
+print,'================================================='
+print,'GBT ACS 3-Helium Data Analysis Package Installed'
+print,'==> Uses NO special GLOBAL or SYSTEM variables'
+print,'================================================='
+;print
+;
+; There are NO special GLOBAL or SYSTEM variables used here. 

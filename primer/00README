@@ -1,0 +1,30 @@
+===========================================
+   Primer for TMBIDL V8     1 October 2022
+===========================================
+
+==>  For GBT VEGAS backend <==
+
+Here it is assumed that you have successfully attached some
+VEGAS spectral line data.  At the date above this can be
+accomplised by running ' inittmbidl8 ' on the Linux command line
+and then inside TMBIDL issuing the command: ' start,15 '
+
+These commands establish this TMBIDL configuration:
+---------------------------------------------------------------------------------
+Files currently being used are:
+
+Spectral Line SDFITS  Data  file= 
+             /mnt/drang/data/gbt/wim/fits/AGBT20A_483_02.avg.vegas.fits LUN=   0
+Continuum     SDFITS  Data  file= 
+              
+ONLINE  Data  file= ../data/line/Ldata.tmbidl LUN= 102
+OFFLINE Data  file= /mnt/drang/data/gbt/wim/tmbidl/line/Ldata_20A_483_01.tmbidl LUN= 103
+
+Nsave file= /mnt/drang/data/gbt/wim/nsaves/wim.lns LUN= 100
+NSlog file= /mnt/drang/data/gbt/wim/nsaves/wim.lns.key LUN= 101
+
+PLOT    file= ../figures/tmbidl.ps
+MESSAGE file= ../saves/messages
+ARCHIVE file= ../archive/archive
+
+Journal   = ../saves/jrnl_GBT_VEGAS.
